@@ -141,7 +141,7 @@
                                         </li>
                                         <li>
                                             <a href="{{ route('eoq.index') }}" class="dropdown-item py-2">
-                                                <i class="bi bi-cpu me-2 text-success"></i> Hitung EOQ
+                                                <i class="bi bi-cpu me-2 text-success"></i> Rekomendasi Pemesanan
                                             </a>
                                         </li>
                                         <li><hr class="dropdown-divider"></li>

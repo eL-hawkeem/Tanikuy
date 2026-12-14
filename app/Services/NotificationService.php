@@ -100,7 +100,7 @@ class NotificationService
 
         // 4. Notifikasi Khusus Administrator (EOQ & Restock)
         if ($isAdmin) {
-            // Analisis EOQ
+            // Reorder recommendations
             $eoqCalculations = EoqCalculation::with('product')
                 ->whereHas('product', fn($q) => $q->where('status', 'active'))
                 ->latest('created_at')
@@ -114,14 +114,14 @@ class NotificationService
                 $notifications[] = [
                     'id' => 'eoq_' . $eoq->id,
                     'type' => 'eoq',
-                    'category' => 'Analisis EOQ',
-                    'title' => 'Saran EOQ: ' . $eoq->product->nama_barang,
-                    'message' => 'Pemesanan optimal ' . round($eoq->eoq_qty) . ' ' . $eoq->product->satuan . ' (Frek: ' . $eoq->order_frequency . 'x/thn)',
+                    'category' => 'Rekomendasi Pemesanan',
+                    'title' => 'Saran pemesanan: ' . $eoq->product->nama_barang,
+                    'message' => 'Lihat jumlah yang disarankan dan dasar perhitungannya.',
                     'url' => route('eoq.index'),
                     'icon' => 'bi bi-cpu-fill',
                     'icon_color' => 'text-primary',
                     'bg_color' => 'bg-primary-subtle',
-                    'badge' => 'EOQ',
+                    'badge' => 'Pemesanan',
                     'badge_class' => 'bg-primary text-white',
                     'time' => $eoq->created_at ? $eoq->created_at->diffForHumans() : 'Tersedia',
                     'timestamp' => $eoq->created_at ? $eoq->created_at->timestamp : now()->timestamp,

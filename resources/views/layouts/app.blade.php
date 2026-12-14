@@ -32,19 +32,19 @@
                 <ul class="sidebar-menu-list">
                     <li class="sidebar-menu-item">
                         <a href="{{ route('dashboard') }}" class="sidebar-menu-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                            <i class="bi bi-grid-1x2"></i>
+                            <i class="bi bi-grid-1x2" aria-hidden="true"></i>
                             <span>Dashboard</span>
                         </a>
                     </li>
                     <li class="sidebar-menu-item">
                         <a href="{{ route('transactions.create') }}" class="sidebar-menu-link {{ request()->routeIs('transactions.create') ? 'active' : '' }}">
-                            <i class="bi bi-cart-plus"></i>
+                            <i class="bi bi-cart-plus" aria-hidden="true"></i>
                             <span>Kasir</span>
                         </a>
                     </li>
                     <li class="sidebar-menu-item">
                         <a href="{{ route('transactions.index') }}" class="sidebar-menu-link {{ request()->routeIs('transactions.index') || request()->routeIs('transactions.show') ? 'active' : '' }}">
-                            <i class="bi bi-receipt"></i>
+                            <i class="bi bi-receipt" aria-hidden="true"></i>
                             <span>Riwayat Penjualan</span>
                         </a>
                     </li>
@@ -56,27 +56,27 @@
                 <ul class="sidebar-menu-list">
                     <li class="sidebar-menu-item">
                         <a href="{{ route('products.index') }}" class="sidebar-menu-link {{ request()->routeIs('products.*') ? 'active' : '' }}">
-                            <i class="bi bi-box-seam"></i>
+                            <i class="bi bi-box-seam" aria-hidden="true"></i>
                             <span>{{ auth()->user()->isAdmin() ? 'Kelola Barang' : 'Katalog Barang' }}</span>
                         </a>
                     </li>
                     @if(auth()->user()->isAdmin())
                         <li class="sidebar-menu-item">
                             <a href="{{ route('categories.index') }}" class="sidebar-menu-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
-                                <i class="bi bi-tags"></i>
+                                <i class="bi bi-tags" aria-hidden="true"></i>
                                 <span>Kategori Produk</span>
                             </a>
                         </li>
                         <li class="sidebar-menu-item">
                             <a href="{{ route('suppliers.index') }}" class="sidebar-menu-link {{ request()->routeIs('suppliers.*') ? 'active' : '' }}">
-                                <i class="bi bi-truck"></i>
+                                <i class="bi bi-truck" aria-hidden="true"></i>
                                 <span>Pemasok</span>
                             </a>
                         </li>
                     @endif
                     <li class="sidebar-menu-item">
                         <a href="{{ route('stock.index') }}" class="sidebar-menu-link {{ request()->routeIs('stock.*') ? 'active' : '' }}">
-                            <i class="bi bi-arrow-left-right"></i>
+                            <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
                             <span>Pantau Stok</span>
                             @if($lowStockCount > 0)
                                 <span class="sidebar-menu-badge">{{ $lowStockCount }}</span>
@@ -86,8 +86,8 @@
                     @if(auth()->user()->isAdmin())
                         <li class="sidebar-menu-item">
                             <a href="{{ route('eoq.index') }}" class="sidebar-menu-link {{ request()->routeIs('eoq.*') ? 'active' : '' }}">
-                                <i class="bi bi-cpu"></i>
-                                <span>Analisis EOQ</span>
+                                <i class="bi bi-cpu" aria-hidden="true"></i>
+                                <span>Rekomendasi Pemesanan</span>
                             </a>
                         </li>
                     @endif
@@ -100,7 +100,7 @@
                     <ul class="sidebar-menu-list">
                         <li class="sidebar-menu-item">
                             <a href="{{ route('reports.sales') }}" class="sidebar-menu-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
-                                <i class="bi bi-file-earmark-bar-graph"></i>
+                                <i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i>
                                 <span>Laporan Bisnis</span>
                             </a>
                         </li>
@@ -112,7 +112,7 @@
                     <ul class="sidebar-menu-list">
                         <li class="sidebar-menu-item">
                             <a href="{{ route('users.index') }}" class="sidebar-menu-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
-                                <i class="bi bi-people"></i>
+                                <i class="bi bi-people" aria-hidden="true"></i>
                                 <span>Kelola Pengguna</span>
                             </a>
                         </li>

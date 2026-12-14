@@ -7,7 +7,6 @@ use App\Models\Product;
 use App\Models\TransactionDetail;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 class EoqService
 {
@@ -26,7 +25,6 @@ class EoqService
             ->where('transactions.tanggal', '>=', $oneYearAgo)
             ->selectRaw('
                 COALESCE(SUM(transaction_details.jumlah), 0) as total_qty,
-                COUNT(DISTINCT transactions.id) as total_tx,
                 MIN(transactions.tanggal) as first_tx,
                 MAX(transactions.tanggal) as last_tx
             ')
@@ -34,12 +32,15 @@ class EoqService
 
         $totalQty = (float) ($salesData->total_qty ?? 0);
         $annualDemand = $totalQty;
+        $hasSalesHistory = $totalQty > 0;
+        $limitedSalesHistory = false;
 
         // Jika data penjualan kurang dari setahun tapi ada transaksi, lakukan ekstrapolasi tahunan
         if ($salesData && $salesData->first_tx && $salesData->last_tx) {
             $first = Carbon::parse($salesData->first_tx);
             $last = Carbon::parse($salesData->last_tx);
             $daysSpan = max(1, $first->diffInDays($last));
+            $limitedSalesHistory = $hasSalesHistory && $first->copy()->addMonthsNoOverflow(3)->gt($last);
 
             if ($daysSpan > 0 && $daysSpan < 365 && $totalQty > 0) {
                 $annualDemand = ($totalQty / $daysSpan) * 365;
@@ -79,6 +80,8 @@ class EoqService
         $result = [
             'product_id' => $product->id,
             'annual_demand' => round($annualDemand, 2),
+            'has_sales_history' => $hasSalesHistory,
+            'limited_sales_history' => $limitedSalesHistory,
             'ordering_cost' => $orderingCost,
             'holding_cost' => $holdingCost,
             'eoq_qty' => $eoqQty,

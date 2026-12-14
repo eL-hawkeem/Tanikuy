@@ -46,7 +46,9 @@ class RoleAccessTest extends TestCase
         $response->assertStatus(200);
 
         $response = $this->actingAs($this->admin)->get(route('eoq.index'));
-        $response->assertStatus(200);
+        $response->assertOk()
+            ->assertSee('Rekomendasi Pemesanan')
+            ->assertSee('Cara perhitungan');
 
         $response = $this->actingAs($this->admin)->get(route('reports.sales'));
         $response->assertStatus(200);
@@ -61,7 +63,9 @@ class RoleAccessTest extends TestCase
     public function test_kasir_can_access_pos_and_view_catalog(): void
     {
         $response = $this->actingAs($this->kasir)->get(route('dashboard'));
-        $response->assertStatus(200);
+        $response->assertOk()
+            ->assertDontSee('Rekomendasi Pemesanan')
+            ->assertDontSee('Jumlah disarankan');
 
         $response = $this->actingAs($this->kasir)->get(route('transactions.create'));
         $response->assertStatus(200);

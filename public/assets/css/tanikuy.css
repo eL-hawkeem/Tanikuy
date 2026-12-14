@@ -107,15 +107,15 @@ body {
     flex: 1 1 auto;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 16px 12px 24px;
+    padding: 20px 12px;
     scrollbar-width: thin;
     scrollbar-color: #6b8778 transparent;
 }
 
-.sidebar-menu-section + .sidebar-menu-section { margin-top: 20px; }
+.sidebar-menu-section + .sidebar-menu-section { margin-top: 24px; }
 
 .sidebar-menu-title {
-    margin: 0 8px 4px;
+    margin: 0 12px 8px;
     color: #a8bcb0;
     font-size: .75rem;
     font-weight: 500;
@@ -123,7 +123,7 @@ body {
 
 .sidebar-menu-list {
     display: grid;
-    gap: 2px;
+    gap: 4px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -132,12 +132,13 @@ body {
 .sidebar-menu-link {
     display: flex;
     align-items: center;
-    min-height: 36px;
-    padding: 6px 8px;
-    gap: 10px;
+    min-height: 40px;
+    padding: 8px 12px;
+    gap: 12px;
     border-radius: var(--radius-sm);
     color: #bfcec5;
     font-size: .875rem;
+    line-height: 1.4;
     text-decoration: none;
 }
 
@@ -397,6 +398,12 @@ body {
 .metric-icon-lime { background: var(--brand-lime-tint); color: var(--forest); }
 .metric-icon-blue { background: #eef4ff; color: #2456a6; }
 .chart-panel { padding: 12px 16px 4px; }
+.chart-period-options { display: flex; flex-wrap: wrap; gap: 4px; }
+.chart-range { padding: 8px 20px; border-bottom: 1px solid var(--line); }
+.chart-range-form { display: flex; flex-wrap: wrap; align-items: start; gap: 8px; margin-top: 8px; }
+.chart-range-form > div { min-width: 0; max-width: 100%; }
+.chart-range-form .form-label { display: block; margin-bottom: 4px; }
+.chart-range-form > .btn { margin-top: calc(.8125rem * 1.5 + 4px); }
 .dashboard-rank { width: 28px; height: 28px; flex: 0 0 28px; display: grid; place-items: center; border-radius: 50%; background: var(--line); color: var(--forest); font-size: .8125rem; font-weight: 600; }
 .dashboard-rank-first { background: var(--brand-lime); }
 .dashboard-list-item + .dashboard-list-item { border-top: 1px solid var(--line); }
@@ -617,6 +624,10 @@ body {
     .table-card-header { padding: 12px 16px; }
     .metric-value { overflow-wrap: anywhere; }
     .chart-panel { padding-inline: 4px; }
+    .chart-period-options .btn { min-height: 40px; }
+    .chart-range { padding-inline: 16px; }
+    .chart-range-form > div { flex: 1 1 128px; }
+    .chart-range-form > .btn { margin-top: 0; }
     .category-pill, .pos-cart .btn:not(.btn-sm), .pos-mobile-summary .btn { min-height: 44px; }
     .btn-stepper { width: 44px; height: 44px; min-height: 44px; }
 }

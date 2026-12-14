@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use App\Models\EoqCalculation;
 use App\Models\Product;
 use App\Services\EoqService;
 use Illuminate\Http\Request;
@@ -42,7 +41,7 @@ class EoqController extends Controller
     public function calculate(Product $product)
     {
         $result = $this->eoqService->calculate($product);
-        return back()->with('success', "Kalkulasi EOQ untuk {$product->nama_barang} berhasil diperbarui (Kuantitas Optimal: {$result['eoq_qty']} {$product->satuan}).");
+        return back()->with('success', "Rekomendasi pemesanan untuk {$product->nama_barang} diperbarui menjadi {$result['eoq_qty']} {$product->satuan}.");
     }
 
     public function calculateAll()
@@ -52,6 +51,6 @@ class EoqController extends Controller
             $this->eoqService->calculate($p);
         }
 
-        return back()->with('success', "Seluruh kalkulasi EOQ untuk {$products->count()} produk berhasil diperbarui secara otomatis.");
+        return back()->with('success', "Rekomendasi pemesanan untuk {$products->count()} produk berhasil diperbarui.");
     }
 }

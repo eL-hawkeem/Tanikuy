@@ -2,22 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\SalesTrendPeriod;
+use App\Http\Requests\DashboardRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
-use App\Services\EoqService;
-use Carbon\Carbon;
+use App\Services\SalesTrendService;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
     public function __construct(
-        protected EoqService $eoqService
+        protected SalesTrendService $salesTrendService
     ) {}
 
-    public function index()
+    public function index(DashboardRequest $request)
     {
         // 1. KPI Stats
         $totalProducts = Product::where('status', 'active')->count();
@@ -53,21 +54,12 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
-        // 4. Data Tren Penjualan 14 Hari Terakhir untuk ApexCharts
-        $chartLabels = [];
-        $chartSales = [];
-
-        for ($i = 13; $i >= 0; $i--) {
-            $date = Carbon::now()->subDays($i);
-            $dateStr = $date->format('Y-m-d');
-            $chartLabels[] = $date->translatedFormat('d M');
-
-            $daySum = Transaction::where('status', 'completed')
-                ->whereDate('tanggal', $dateStr)
-                ->sum('total');
-
-            $chartSales[] = (float) $daySum;
-        }
+        $chartPeriod = $request->enum('period', SalesTrendPeriod::class, SalesTrendPeriod::Week);
+        $chart = $this->salesTrendService->summarize(
+            $chartPeriod,
+            $request->validated('start_date'),
+            $request->validated('end_date'),
+        );
 
         // 5. Produk Terlaris (Top 5)
         $topProducts = TransactionDetail::query()
@@ -95,8 +87,8 @@ class DashboardController extends Controller
             'criticalProductCount',
             'criticalProducts',
             'recentTransactions',
-            'chartLabels',
-            'chartSales',
+            'chart',
+            'chartPeriod',
             'topProducts'
         ));
     }

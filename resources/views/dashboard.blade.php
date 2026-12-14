@@ -3,14 +3,20 @@
 @section('title', 'Dashboard')
 
 @section('content')
+@php
+    $canViewReorderRecommendations = auth()->user()->isAdmin();
+    $chartStartInput = old('start_date');
+    $chartEndInput = old('end_date');
+@endphp
+
 <div class="page-heading">
     <div>
         <h1>Dashboard Tanikuy</h1>
         <p>Ringkasan penjualan dan persediaan toko</p>
     </div>
     <div class="page-actions">
-        @if(auth()->user()->isAdmin())
-            <a href="{{ route('eoq.index') }}" class="btn btn-quiet">Analisis EOQ</a>
+        @if($canViewReorderRecommendations)
+            <a href="{{ route('eoq.index') }}" class="btn btn-quiet">Rekomendasi Pemesanan</a>
         @endif
         <a href="{{ route('transactions.create') }}" class="btn btn-brand">
             <i class="bi bi-plus-lg" aria-hidden="true"></i> Transaksi Baru
@@ -57,11 +63,61 @@
     <div class="col-xl-8">
         <section class="table-card-custom" aria-labelledby="sales-chart-title">
             <div class="table-card-header">
-                <h2 class="h5 m-0" id="sales-chart-title">Tren penjualan</h2>
-                <span class="small text-muted">14 hari terakhir</span>
+                <div>
+                    <h2 class="h5 m-0" id="sales-chart-title">Tren penjualan</h2>
+                    <p class="small text-muted m-0">
+                        {{ $chart['start']->locale('id')->translatedFormat('d M Y') }}
+                        @unless($chart['start']->isSameDay($chart['end']))
+                            – {{ $chart['end']->locale('id')->translatedFormat('d M Y') }}
+                        @endunless
+                        · {{ $chart['unit_label'] }}
+                    </p>
+                </div>
+                <nav class="chart-period-options" aria-label="Periode grafik penjualan">
+                    @foreach(\App\Enums\SalesTrendPeriod::cases() as $period)
+                        @continue($period === \App\Enums\SalesTrendPeriod::Custom)
+
+                        <a class="btn btn-sm {{ $chartPeriod === $period ? 'btn-forest' : 'btn-quiet' }}"
+                            href="{{ route('dashboard', ['period' => $period->value]) }}"
+                            @if($chartPeriod === $period) aria-current="page" @endif>
+                            {{ $period->label() }}
+                        </a>
+                    @endforeach
+                </nav>
             </div>
+            @error('period')
+                <p class="small text-danger px-3 mt-2 mb-0" role="alert">{{ $message }}</p>
+            @enderror
+            <details class="chart-range"
+                @if($chartPeriod === \App\Enums\SalesTrendPeriod::Custom || $errors->hasAny(['start_date', 'end_date'])) open @endif>
+                <summary class="small fw-semibold">{{ \App\Enums\SalesTrendPeriod::Custom->label() }}</summary>
+                <form action="{{ route('dashboard') }}" method="GET" class="chart-range-form">
+                    <input type="hidden" name="period" value="{{ \App\Enums\SalesTrendPeriod::Custom->value }}">
+                    <div>
+                        <label for="chart-start-date" class="form-label">Tanggal mulai</label>
+                        <input id="chart-start-date" name="start_date" type="date" required
+                            class="form-control @error('start_date') is-invalid @enderror"
+                            value="{{ is_string($chartStartInput) ? $chartStartInput : $chart['start']->toDateString() }}"
+                            @error('start_date') aria-describedby="chart-start-error" @enderror>
+                        @error('start_date')
+                            <div id="chart-start-error" class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div>
+                        <label for="chart-end-date" class="form-label">Tanggal akhir</label>
+                        <input id="chart-end-date" name="end_date" type="date" required
+                            class="form-control @error('end_date') is-invalid @enderror"
+                            value="{{ is_string($chartEndInput) ? $chartEndInput : $chart['end']->toDateString() }}"
+                            @error('end_date') aria-describedby="chart-end-error" @enderror>
+                        @error('end_date')
+                            <div id="chart-end-error" class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <button type="submit" class="btn btn-brand">Terapkan</button>
+                </form>
+            </details>
             <div class="chart-panel">
-                <div id="salesTrendChart" aria-label="Grafik omzet penjualan harian selama 14 hari"></div>
+                <div id="salesTrendChart" aria-label="Grafik omzet penjualan {{ $chart['unit_label'] }}"></div>
             </div>
         </section>
 
@@ -78,15 +134,14 @@
                             <th>Kategori</th>
                             <th>Stok saat ini</th>
                             <th>Stok minimum</th>
-                            <th>Rekomendasi EOQ</th>
+                            @if($canViewReorderRecommendations)
+                                <th>Jumlah disarankan</th>
+                            @endif
                             <th class="text-end pe-4">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($criticalProducts as $prod)
-                            @php
-                                $eoqCalc = app(\App\Services\EoqService::class)->calculate($prod);
-                            @endphp
                             <tr>
                                 <td class="ps-4">
                                     <div class="fw-bold text-dark">{{ $prod->nama_barang }}</div>
@@ -103,14 +158,19 @@
                                 <td class="text-muted small">
                                     {{ $prod->stok_minimum }} {{ $prod->satuan }}
                                 </td>
-                                <td>
-                                    <div class="fw-bold text-success">
-                                        Pesan {{ $eoqCalc['eoq_qty'] }} {{ $prod->satuan }}
-                                    </div>
-                                    <div class="text-muted small text-nowrap">
-                                        Estimasi biaya {{ formatRupiah($eoqCalc['eoq_qty'] * $prod->harga_beli) }}
-                                    </div>
-                                </td>
+                                @if($canViewReorderRecommendations)
+                                    @php($eoqCalc = app(\App\Services\EoqService::class)->calculate($prod))
+                                    <td>
+                                        <div class="fw-bold text-success">
+                                            {{ $eoqCalc['eoq_qty'] }} {{ $prod->satuan }}
+                                        </div>
+                                        <div class="text-muted small text-nowrap">
+                                            Estimasi biaya {{ formatRupiah($eoqCalc['eoq_qty'] * $prod->harga_beli) }}
+                                        </div>
+                                        <x-eoq-data-note :has-sales-history="$eoqCalc['has_sales_history']"
+                                            :limited-sales-history="$eoqCalc['limited_sales_history']" />
+                                    </td>
+                                @endif
                                 <td class="text-end pe-4">
                                     <a href="{{ route('stock.index') }}" class="btn btn-sm btn-light border" title="Lihat stok barang">
                                         Lihat stok
@@ -119,7 +179,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">
+                                <td colspan="{{ $canViewReorderRecommendations ? 6 : 5 }}" class="text-center py-4 text-muted">
                                     Tidak ada produk dengan stok kritis.
                                 </td>
                             </tr>
@@ -186,9 +246,15 @@
     const chartLime = dashboardStyles.getPropertyValue('--brand-lime').trim();
     const currency = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
     const compactNumber = new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 });
+    const chartLabels = @json($chart['labels']);
+    const labelIndexes = new Map(chartLabels.map((label, index) => [label, index]));
+    const sparseLabel = (value, limit) => {
+        const step = Math.ceil(chartLabels.length / limit);
+        return labelIndexes.get(value) % step === 0 ? value : '';
+    };
 
     new ApexCharts(document.querySelector('#salesTrendChart'), {
-        series: [{ name: 'Omzet', data: @json($chartSales) }],
+        series: [{ name: 'Omzet', data: @json($chart['sales']) }],
         chart: {
             type: 'area',
             height: 288,
@@ -200,10 +266,11 @@
         colors: [chartForest],
         fill: { type: 'solid', opacity: 0.12 },
         stroke: { curve: 'straight', width: 2 },
-        markers: { size: 3, colors: [chartLime], strokeColors: chartForest, strokeWidth: 1 },
+        markers: { size: chartLabels.length > 31 ? 0 : 3, colors: [chartLime], strokeColors: chartForest, strokeWidth: 1 },
         dataLabels: { enabled: false },
         xaxis: {
-            categories: @json($chartLabels),
+            categories: chartLabels,
+            labels: { rotate: 0, formatter: value => sparseLabel(value, 12) },
             axisBorder: { show: false },
             axisTicks: { show: false }
         },
@@ -213,12 +280,15 @@
             labels: { formatter: value => compactNumber.format(value) }
         },
         grid: { borderColor: dashboardStyles.getPropertyValue('--line').trim() },
-        tooltip: { y: { formatter: value => currency.format(value) } },
+        tooltip: {
+            x: { formatter: (_, { dataPointIndex }) => chartLabels[dataPointIndex] },
+            y: { formatter: value => currency.format(value) }
+        },
         responsive: [{
             breakpoint: 576,
             options: {
                 chart: { height: 248 },
-                xaxis: { labels: { rotate: 0, formatter: (value, _, info) => info?.i % 2 === 1 ? '' : value } }
+                xaxis: { labels: { formatter: value => sparseLabel(value, 6) } }
             }
         }]
     }).render();
