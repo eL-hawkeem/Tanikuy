@@ -1,373 +1,226 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Analitik')
+@section('title', 'Dashboard')
 
 @section('content')
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-        <div>
-            <h1 class="h3 fw-bold text-dark m-0 d-flex align-items-center gap-2">
-                <span>Dashboard Tanikuy</span>
-                <span class="badge bg-success-subtle text-success fs-6 border border-success-subtle">Online</span>
-            </h1>
-            <p class="text-muted small m-0 mt-1">Sistem Cerdas Manajemen Inventory Pertanian & Algoritma EOQ</p>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            @if(auth()->user()->isAdmin())
-                <a href="{{ route('eoq.index') }}"
-                    class="btn btn-outline-success fw-semibold d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-cpu"></i>
-                    <span>Analisis EOoooQ</span>
-                </a>
+<div class="page-heading">
+    <div>
+        <h1>Dashboard Tanikuy</h1>
+        <p>Ringkasan penjualan dan persediaan toko</p>
+    </div>
+    <div class="page-actions">
+        @if(auth()->user()->isAdmin())
+            <a href="{{ route('eoq.index') }}" class="btn btn-quiet">Analisis EOQ</a>
+        @endif
+        <a href="{{ route('transactions.create') }}" class="btn btn-brand">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Transaksi Baru
+        </a>
+    </div>
+</div>
+
+<dl class="metric-grid">
+    <div class="metric-card metric-forest">
+        <dt>Stok kritis</dt>
+        <dd class="metric-value">{{ $criticalProductCount }} produk</dd>
+        <dd class="small mb-0">
+            @if($criticalProductCount > 0)
+                <a href="{{ route('stock.index', ['status_stok' => 'critical']) }}">Lihat stok kritis <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+            @else
+                Stok dalam batas aman
             @endif
-            <a href="{{ route('transactions.create') }}" class="btn btn-brand-lime">
-                <i class="bi bi-cart-plus-fill"></i>
-                <span>Transaksi Baru</span>
-            </a>
-        </div>
+        </dd>
     </div>
-
-    <!-- Top KPI Stats Row (Spark Admin Theme) -->
-    <div class="row g-4 mb-4">
-        <!-- Card 1: Executive Dark Forest Hero Promo Card -->
-        <div class="col-xl-3 col-md-6">
-            <div class="card-custom h-100 text-white position-relative overflow-hidden"
-                style="background-color: var(--brand-forest-dark); border-color: var(--border-dark-green);">
-                <div class="position-absolute end-0 top-0 p-3 opacity-25">
-                    <i class="bi bi-asterisk display-3 text-warning"></i>
-                </div>
-                <div class="small fw-bold text-uppercase text-white-50 mb-1" style="letter-spacing: 0.08em;">Status
-                    Inventory</div>
-                <div class="h3 fw-bold mb-2 text-warning">
-                    {{ $criticalProducts->count() }} Produk
-                </div>
-                <div class="small text-white-50 mb-3">
-                    @if($criticalProducts->count() > 0)
-                        Memerlukan pemesanan ulang (Reorder EOQ) segera.
-                    @else
-                        Semua stok produk dalam batas aman.
-                    @endif
-                </div>
-                @if(auth()->user()->isAdmin())
-                    <a href="{{ route('eoq.index') }}"
-                        class="btn btn-sm btn-outline-light rounded-pill px-3 mt-auto align-self-start fw-semibold">
-                        Lihat Kebutuhan <i class="bi bi-arrow-right ms-1"></i>
-                    </a>
-                @else
-                    <a href="{{ route('stock.index') }}"
-                        class="btn btn-sm btn-outline-light rounded-pill px-3 mt-auto align-self-start fw-semibold">
-                        Lihat Stok Barang <i class="bi bi-arrow-right ms-1"></i>
-                    </a>
-                @endif
-            </div>
-        </div>
-
-        <!-- Card 2: Penjualan Bulan Ini -->
-        <div class="col-xl-3 col-md-6">
-            <div class="card-custom h-100">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted small fw-semibold text-uppercase">Penjualan Bulan Ini</span>
-                    <div class="p-2 rounded-circle" style="background-color: var(--sys-green-bg); color: var(--sys-green);">
-                        <i class="bi bi-wallet2 fs-5"></i>
-                    </div>
-                </div>
-                <div class="h3 fw-bold text-dark mb-1">
-                    {{ formatRupiah($monthRevenue) }}
-                </div>
-                <div class="small text-muted d-flex align-items-center gap-1">
-                    <i class="bi bi-check2-circle text-success"></i>
-                    <span>{{ $totalTransactionsMonth }} transaksi diselesaikan</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Card 3: Penjualan Hari Ini -->
-        <div class="col-xl-3 col-md-6">
-            <div class="card-custom h-100">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted small fw-semibold text-uppercase">Penjualan Hari Ini</span>
-                    <div class="p-2 rounded-circle"
-                        style="background-color: rgba(180, 241, 5, 0.2); color: var(--brand-forest-dark);">
-                        <i class="bi bi-cash-stack fs-5"></i>
-                    </div>
-                </div>
-                <div class="h3 fw-bold text-dark mb-1">
-                    {{ formatRupiah($todayRevenue) }}
-                </div>
-                <div class="small text-muted">
-                    Tanggal: {{ now()->translatedFormat('d F Y') }}
-                </div>
-            </div>
-        </div>
-
-        <!-- Card 4: Total SKU & Master Data -->
-        <div class="col-xl-3 col-md-6">
-            <div class="card-custom h-100">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted small fw-semibold text-uppercase">Katalog Produk</span>
-                    <div class="p-2 rounded-circle bg-light text-primary">
-                        <i class="bi bi-box-seam fs-5"></i>
-                    </div>
-                </div>
-                <div class="h3 fw-bold text-dark mb-1">
-                    {{ $totalProducts }} SKU
-                </div>
-                <div class="small text-muted d-flex justify-content-between">
-                    <span>{{ $totalCategories }} Kategori</span>
-                    <span>&bull;</span>
-                    <span>{{ $totalSuppliers }} Supplier</span>
-                </div>
-            </div>
-        </div>
+    <div class="metric-card">
+        <dt class="d-flex align-items-center justify-content-between gap-1">
+            Penjualan bulan ini <span class="metric-icon metric-icon-green" aria-hidden="true"><i class="bi bi-wallet2"></i></span>
+        </dt>
+        <dd class="metric-value">{{ formatRupiah($monthRevenue) }}</dd>
+        <dd class="small text-muted mb-0">{{ $totalTransactionsMonth }} transaksi selesai</dd>
     </div>
+    <div class="metric-card">
+        <dt class="d-flex align-items-center justify-content-between gap-1">
+            Penjualan hari ini <span class="metric-icon metric-icon-lime" aria-hidden="true"><i class="bi bi-cash-stack"></i></span>
+        </dt>
+        <dd class="metric-value">{{ formatRupiah($todayRevenue) }}</dd>
+        <dd class="small text-muted mb-0">{{ now()->locale('id')->translatedFormat('d F Y') }}</dd>
+    </div>
+    <div class="metric-card">
+        <dt class="d-flex align-items-center justify-content-between gap-1">
+            Produk aktif <span class="metric-icon metric-icon-blue" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+        </dt>
+        <dd class="metric-value">{{ $totalProducts }}</dd>
+        <dd class="small text-muted mb-0">{{ $totalCategories }} kategori · {{ $totalSuppliers }} pemasok</dd>
+    </div>
+</dl>
 
-    <!-- Main Grid Section -->
-    <div class="row g-4 mb-4">
-        <!-- Left Column: Sales Chart & Stock Alerts -->
-        <div class="col-lg-8">
-            <!-- Sales Trend ApexCharts Card -->
-            <div class="table-card-custom mb-4">
-                <div class="table-card-header">
-                    <div>
-                        <h5 class="fw-bold text-dark m-0">Tren Penjualan (14 Hari Terakhir)</h5>
-                        <span class="text-muted small">Grafik akumulasi omset harian hasil transaksi</span>
-                    </div>
-                    <div class="badge bg-light text-dark border px-3 py-2 rounded-pill">
-                        Total Hari Ini: {{ formatRupiah($todayRevenue) }}
-                    </div>
-                </div>
-                <div class="p-3">
-                    <div id="salesTrendChart" style="min-height: 300px;"></div>
-                </div>
+<div class="row g-3">
+    <div class="col-xl-8">
+        <section class="table-card-custom" aria-labelledby="sales-chart-title">
+            <div class="table-card-header">
+                <h2 class="h5 m-0" id="sales-chart-title">Tren penjualan</h2>
+                <span class="small text-muted">14 hari terakhir</span>
             </div>
+            <div class="chart-panel">
+                <div id="salesTrendChart" aria-label="Grafik omzet penjualan harian selama 14 hari"></div>
+            </div>
+        </section>
 
-            <!-- Critical Stock & Reorder Alert Table -->
-            <div class="table-card-custom mb-4">
-                <div class="table-card-header">
-                    <div>
-                        <h5 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
-                            <i class="bi bi-exclamation-triangle-fill text-danger"></i>
-                            <span>Peringatan Stok & Saran Order EOQ</span>
-                        </h5>
-                        <span class="text-muted small">Barang yang menyentuh batas minimum dan harus segera dipesan</span>
-                    </div>
-                    <a href="{{ route('eoq.index') }}" class="btn btn-sm btn-outline-success fw-semibold">
-                        Semua Rekomendasi EOQ
-                    </a>
-                </div>
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle m-0">
-                        <thead class="table-light text-muted small text-uppercase">
+        <section class="table-card-custom" aria-labelledby="critical-stock-title">
+            <div class="table-card-header">
+                <h2 class="h5 m-0" id="critical-stock-title">Stok kritis</h2>
+                <a href="{{ route('stock.index', ['status_stok' => 'critical']) }}" class="small fw-semibold">Lihat semua</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle m-0" aria-labelledby="critical-stock-title">
+                    <thead class="table-light text-muted small">
+                        <tr>
+                            <th class="ps-4">Produk</th>
+                            <th>Kategori</th>
+                            <th>Stok saat ini</th>
+                            <th>Stok minimum</th>
+                            <th>Rekomendasi EOQ</th>
+                            <th class="text-end pe-4">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($criticalProducts as $prod)
+                            @php
+                                $eoqCalc = app(\App\Services\EoqService::class)->calculate($prod);
+                            @endphp
                             <tr>
-                                <th class="ps-4">Kode & Produk</th>
-                                <th>Kategori</th>
-                                <th>Sisa Stok</th>
-                                <th>Batas Min</th>
-                                <th>Rekomendasi EOQ</th>
-                                <th class="text-end pe-4">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($criticalProducts as $prod)
-                                @php
-                                    $eoqCalc = app(\App\Services\EoqService::class)->calculate($prod);
-                                @endphp
-                                <tr>
-                                    <td class="ps-4">
-                                        <div class="fw-bold text-dark">{{ $prod->nama_barang }}</div>
-                                        <div class="text-muted small">{{ $prod->kode_barang }}</div>
-                                    </td>
-                                    <td>
-                                        <span class="badge rounded-pill"
-                                            style="background-color: {{ $prod->kategori->warna ?? '#10B981' }}20; color: {{ $prod->kategori->warna ?? '#10B981' }}; font-weight: 600;">
-                                            {{ $prod->kategori->nama ?? '-' }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="status-badge-critical">
-                                            {{ $prod->stok_saat_ini }} {{ $prod->satuan }}
-                                        </span>
-                                    </td>
-                                    <td class="text-muted small">
-                                        {{ $prod->stok_minimum }} {{ $prod->satuan }}
-                                    </td>
-                                    <td>
-                                        <div class="fw-bold text-success">
-                                            Pesan {{ $eoqCalc['eoq_qty'] }} {{ $prod->satuan }}
-                                        </div>
-                                        <div class="text-muted" style="font-size: 0.75rem;">
-                                            Biaya order ~ {{ formatRupiah($eoqCalc['eoq_qty'] * $prod->harga_beli) }}
-                                        </div>
-                                    </td>
-                                    <td class="text-end pe-4">
-                                        <a href="{{ route('stock.index') }}" class="btn btn-sm btn-light border"
-                                            title="Tambah Stok Masuk">
-                                            <i class="bi bi-plus-lg"></i> Restock
-                                        </a>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="text-center py-4 text-muted">
-                                        <i class="bi bi-shield-check fs-2 text-success d-block mb-1"></i>
-                                        Semua stok produk saat ini dalam batas aman di atas minimum.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Right Column: Top Products & Recent Transactions -->
-        <div class="col-lg-4">
-            <!-- Top Selling Products Card -->
-            <div class="table-card-custom mb-4">
-                <div class="table-card-header">
-                    <div>
-                        <h5 class="fw-bold text-dark m-0">Produk Terlaris</h5>
-                        <span class="text-muted small">Paling banyak terjual</span>
-                    </div>
-                </div>
-                <div class="p-3">
-                    <div class="list-group list-group-flush">
-                        @forelse($topProducts as $index => $top)
-                            <div class="list-group-item px-0 py-2 d-flex align-items-center justify-content-between border-0">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold"
-                                        style="width: 32px; height: 32px; background: {{ $index === 0 ? 'var(--brand-lime)' : '#E9EFEF' }}; color: var(--brand-forest-dark);">
-                                        {{ $index + 1 }}
-                                    </div>
-                                    <div>
-                                        <div class="fw-bold text-dark text-truncate" style="max-width: 170px;">
-                                            {{ $top->nama_barang }}</div>
-                                        <div class="text-muted small">{{ formatRupiah($top->total_omset) }}</div>
-                                    </div>
-                                </div>
-                                <div class="text-end">
-                                    <span class="badge bg-light text-dark border px-2 py-1">
-                                        {{ $top->total_qty }} {{ $top->satuan }}
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark">{{ $prod->nama_barang }}</div>
+                                    <div class="text-muted small">{{ $prod->kode_barang }}</div>
+                                </td>
+                                <td>
+                                    {{ $prod->kategori->nama ?? '—' }}
+                                </td>
+                                <td>
+                                    <span class="status-badge-critical">
+                                        {{ $prod->stok_saat_ini }} {{ $prod->satuan }}
                                     </span>
-                                </div>
-                            </div>
+                                </td>
+                                <td class="text-muted small">
+                                    {{ $prod->stok_minimum }} {{ $prod->satuan }}
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-success">
+                                        Pesan {{ $eoqCalc['eoq_qty'] }} {{ $prod->satuan }}
+                                    </div>
+                                    <div class="text-muted small text-nowrap">
+                                        Estimasi biaya {{ formatRupiah($eoqCalc['eoq_qty'] * $prod->harga_beli) }}
+                                    </div>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a href="{{ route('stock.index') }}" class="btn btn-sm btn-light border" title="Lihat stok barang">
+                                        Lihat stok
+                                    </a>
+                                </td>
+                            </tr>
                         @empty
-                            <div class="text-muted small text-center py-3">Belum ada data penjualan tercatat.</div>
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    Tidak ada produk dengan stok kritis.
+                                </td>
+                            </tr>
                         @endforelse
-                    </div>
-                </div>
+                    </tbody>
+                </table>
             </div>
-
-            <!-- Recent Transactions Card -->
-            <div class="table-card-custom">
-                <div class="table-card-header">
-                    <div>
-                        <h5 class="fw-bold text-dark m-0">Transaksi Terakhir</h5>
-                        <span class="text-muted small">Penjualan terbaru</span>
-                    </div>
-                    <a href="{{ route('transactions.index') }}"
-                        class="small text-success fw-semibold text-decoration-none">Lihat Semua</a>
-                </div>
-                <div class="p-3">
-                    <div class="list-group list-group-flush">
-                        @forelse($recentTransactions as $tx)
-                            <div class="list-group-item px-0 py-2 border-bottom">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="fw-bold text-dark small">{{ $tx->nomor_transaksi }}</span>
-                                    <span class="fw-bold text-success small">{{ formatRupiah($tx->total) }}</span>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center text-muted"
-                                    style="font-size: 0.75rem;">
-                                    <span>{{ $tx->nama_pelanggan ?? 'Umum' }} &bull;
-                                        {{ strtoupper($tx->metode_pembayaran) }}</span>
-                                    <span>{{ $tx->tanggal->diffForHumans() }}</span>
-                                </div>
-                            </div>
-                        @empty
-                            <div class="text-muted small text-center py-3">Belum ada transaksi.</div>
-                        @endforelse
-                    </div>
-                </div>
-            </div>
-        </div>
+        </section>
     </div>
+
+    <div class="col-xl-4">
+        <section class="table-card-custom" aria-labelledby="top-products-title">
+            <div class="table-card-header">
+                <h2 class="h5 m-0" id="top-products-title">Produk terlaris</h2>
+            </div>
+            <ol class="list-unstyled mb-0 px-3">
+                @forelse($topProducts as $index => $top)
+                    <li class="dashboard-list-item py-2 d-flex align-items-start justify-content-between gap-2">
+                        <div class="min-w-0 d-flex gap-1">
+                            <span class="dashboard-rank {{ $loop->first ? 'dashboard-rank-first' : '' }}">{{ $index + 1 }}</span>
+                            <div class="min-w-0">
+                                <strong class="d-block text-truncate" title="{{ $top->nama_barang }}">{{ $top->nama_barang }}</strong>
+                                <span class="text-muted small">{{ formatRupiah($top->total_omset) }}</span>
+                            </div>
+                        </div>
+                        <span class="badge bg-light text-dark border text-nowrap">{{ $top->total_qty }} {{ $top->satuan }}</span>
+                    </li>
+                @empty
+                    <li class="py-3 small text-muted">Belum ada penjualan.</li>
+                @endforelse
+            </ol>
+        </section>
+
+        <section class="table-card-custom" aria-labelledby="recent-sales-title">
+            <div class="table-card-header">
+                <h2 class="h5 m-0" id="recent-sales-title">Transaksi terbaru</h2>
+                <a href="{{ route('transactions.index') }}" class="small fw-semibold">Lihat semua</a>
+            </div>
+            <ul class="list-unstyled mb-0 px-3">
+                @forelse($recentTransactions as $tx)
+                    <li class="dashboard-list-item py-2">
+                        <div class="d-flex flex-wrap justify-content-between gap-1">
+                            <a href="{{ route('transactions.show', $tx) }}" class="fw-semibold small">{{ $tx->nomor_transaksi }}</a>
+                            <strong class="small text-success">{{ formatRupiah($tx->total) }}</strong>
+                        </div>
+                        <div class="d-flex flex-wrap justify-content-between gap-1 text-muted small">
+                            <span>{{ $tx->nama_pelanggan ?? 'Umum' }} · {{ strtoupper($tx->metode_pembayaran) }}</span>
+                            <span>{{ $tx->tanggal->locale('id')->diffForHumans() }}</span>
+                        </div>
+                    </li>
+                @empty
+                    <li class="py-3 small text-muted">Belum ada transaksi.</li>
+                @endforelse
+            </ul>
+        </section>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const labels = @json($chartLabels);
-            const salesData = @json($chartSales);
+<script>
+    const dashboardStyles = getComputedStyle(document.documentElement);
+    const chartForest = dashboardStyles.getPropertyValue('--forest').trim();
+    const chartLime = dashboardStyles.getPropertyValue('--brand-lime').trim();
+    const currency = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+    const compactNumber = new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 });
 
-            const options = {
-                series: [{
-                    name: 'Omset Penjualan (Rp)',
-                    data: salesData
-                }],
-                chart: {
-                    type: 'area',
-                    height: 320,
-                    fontFamily: 'Plus Jakarta Sans, sans-serif',
-                    toolbar: { show: false },
-                    zoom: { enabled: false }
-                },
-                colors: ['#072F1F'],
-                fill: {
-                    type: 'gradient',
-                    gradient: {
-                        shadeIntensity: 1,
-                        opacityFrom: 0.45,
-                        opacityTo: 0.05,
-                        stops: [0, 90, 100],
-                        colorStops: [
-                            { offset: 0, color: '#B4F105', opacity: 0.6 },
-                            { offset: 100, color: '#072F1F', opacity: 0.05 }
-                        ]
-                    }
-                },
-                stroke: {
-                    curve: 'smooth',
-                    width: 3,
-                    colors: ['#072F1F']
-                },
-                markers: {
-                    size: 4,
-                    colors: ['#B4F105'],
-                    strokeColors: '#072F1F',
-                    strokeWidth: 2,
-                    hover: { size: 6 }
-                },
-                dataLabels: { enabled: false },
-                xaxis: {
-                    categories: labels,
-                    labels: { style: { colors: '#6C7E75', fontSize: '12px' } },
-                    axisBorder: { show: false },
-                    axisTicks: { show: false }
-                },
-                yaxis: {
-                    labels: {
-                        formatter: function (value) {
-                            if (value >= 1000000) return (value / 1000000).toFixed(1) + 'M';
-                            if (value >= 1000) return (value / 1000).toFixed(0) + 'k';
-                            return value;
-                        },
-                        style: { colors: '#6C7E75', fontSize: '12px' }
-                    }
-                },
-                grid: {
-                    borderColor: '#E9EFEF',
-                    strokeDashArray: 4
-                },
-                tooltip: {
-                    y: {
-                        formatter: function (val) {
-                            return 'Rp ' + new Intl.NumberFormat('id-ID').format(val);
-                        }
-                    }
-                }
-            };
-
-            const chart = new ApexCharts(document.querySelector("#salesTrendChart"), options);
-            chart.render();
-        });
-    </script>
+    new ApexCharts(document.querySelector('#salesTrendChart'), {
+        series: [{ name: 'Omzet', data: @json($chartSales) }],
+        chart: {
+            type: 'area',
+            height: 288,
+            fontFamily: dashboardStyles.getPropertyValue('--bs-body-font-family'),
+            foreColor: dashboardStyles.getPropertyValue('--muted').trim(),
+            toolbar: { show: false },
+            animations: { enabled: false }
+        },
+        colors: [chartForest],
+        fill: { type: 'solid', opacity: 0.12 },
+        stroke: { curve: 'straight', width: 2 },
+        markers: { size: 3, colors: [chartLime], strokeColors: chartForest, strokeWidth: 1 },
+        dataLabels: { enabled: false },
+        xaxis: {
+            categories: @json($chartLabels),
+            axisBorder: { show: false },
+            axisTicks: { show: false }
+        },
+        yaxis: {
+            min: 0,
+            tickAmount: 4,
+            labels: { formatter: value => compactNumber.format(value) }
+        },
+        grid: { borderColor: dashboardStyles.getPropertyValue('--line').trim() },
+        tooltip: { y: { formatter: value => currency.format(value) } },
+        responsive: [{
+            breakpoint: 576,
+            options: {
+                chart: { height: 248 },
+                xaxis: { labels: { rotate: 0, formatter: (value, _, info) => info?.i % 2 === 1 ? '' : value } }
+            }
+        }]
+    }).render();
+</script>
 @endpush

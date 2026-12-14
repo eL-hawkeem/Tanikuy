@@ -3,10 +3,10 @@
 @section('title', 'Edit Barang')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Edit Barang: {{ $product->nama_barang }}</h1>
-        <p class="text-muted small m-0 mt-1">Perbarui foto barang, informasi SKU, harga, dan variabel EOQ</p>
+        <h1>Edit Barang</h1>
+        <p>{{ $product->nama_barang }}</p>
     </div>
     <a href="{{ route('products.index') }}" class="btn btn-outline-secondary">
         <i class="bi bi-arrow-left"></i> Kembali
@@ -182,7 +182,7 @@
 
             <div class="col-12 text-end pt-3 border-top">
                 <a href="{{ route('products.index') }}" class="btn btn-light me-2">Batal</a>
-                <button type="submit" class="btn btn-brand-lime px-4">
+                <button type="submit" class="btn btn-brand px-4">
                     <i class="bi bi-check-lg"></i> Perbarui Produk
                 </button>
             </div>

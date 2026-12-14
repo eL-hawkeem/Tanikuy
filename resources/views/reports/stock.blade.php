@@ -3,48 +3,39 @@
 @section('title', 'Laporan Valuasi Stok')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Laporan Valuasi Inventaris & Aset</h1>
-        <p class="text-muted small m-0 mt-1">Total nilai modal tersimpan di gudang dan estimasi potensi pendapatan</p>
+        <h1>Valuasi Persediaan</h1>
+        <p>Nilai stok saat ini dan potensi penjualan</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="page-actions d-print-none">
         <a href="{{ route('reports.sales') }}" class="btn btn-outline-secondary">
             <i class="bi bi-receipt"></i> Laporan Penjualan
         </a>
-        <button type="button" class="btn btn-brand-lime" onclick="window.print()">
+        <button type="button" class="btn btn-brand" onclick="window.print()">
             <i class="bi bi-printer"></i> Cetak Laporan
         </button>
     </div>
 </div>
 
-<!-- Valuation Summary Cards -->
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card-custom py-3">
-            <div class="text-muted small fw-semibold text-uppercase">Total Fisik Unit Stok</div>
-            <div class="h3 fw-bold text-dark m-0">{{ number_format($totalStockUnits, 0, ',', '.') }} Unit</div>
-        </div>
+<dl class="metric-grid">
+    <div class="metric-card">
+        <dt>Total stok</dt>
+        <dd class="metric-value">{{ number_format($totalStockUnits, 0, ',', '.') }} Unit</dd>
     </div>
-    <div class="col-md-3">
-        <div class="card-custom py-3">
-            <div class="text-muted small fw-semibold text-uppercase">Nilai Modal / HPP Persediaan</div>
-            <div class="h3 fw-bold text-primary m-0">{{ formatRupiah($totalAssetCost) }}</div>
-        </div>
+    <div class="metric-card">
+        <dt>Modal persediaan</dt>
+        <dd class="metric-value text-primary">{{ formatRupiah($totalAssetCost) }}</dd>
     </div>
-    <div class="col-md-3">
-        <div class="card-custom py-3">
-            <div class="text-muted small fw-semibold text-uppercase">Nilai Jual Persediaan</div>
-            <div class="h3 fw-bold text-success m-0">{{ formatRupiah($totalAssetPotential) }}</div>
-        </div>
+    <div class="metric-card">
+        <dt>Potensi omzet</dt>
+        <dd class="metric-value text-success">{{ formatRupiah($totalAssetPotential) }}</dd>
     </div>
-    <div class="col-md-3">
-        <div class="card-custom py-3">
-            <div class="text-muted small fw-semibold text-uppercase">Potensi Margin Tertahan</div>
-            <div class="h3 fw-bold text-warning m-0">{{ formatRupiah($potentialProfit) }}</div>
-        </div>
+    <div class="metric-card">
+        <dt>Potensi laba</dt>
+        <dd class="metric-value text-warning">{{ formatRupiah($potentialProfit) }}</dd>
     </div>
-</div>
+</dl>
 
 <div class="table-card-custom">
     <div class="table-card-header">
@@ -54,7 +45,7 @@
 
     <div class="table-responsive">
         <table class="table table-hover align-middle m-0">
-            <thead class="table-light text-muted small text-uppercase">
+            <thead class="table-light text-muted small">
                 <tr>
                     <th class="ps-4">Kode & Nama Barang</th>
                     <th>Kategori</th>

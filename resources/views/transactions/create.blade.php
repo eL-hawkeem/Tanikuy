@@ -1,118 +1,25 @@
 @extends('layouts.app')
 
-@section('title', 'Kasir / POS Penjualan')
+@section('title', 'Kasir')
 
 @section('content')
-<style>
-    .pos-product-card {
-        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-        cursor: pointer;
-        user-select: none;
-        border-radius: var(--radius-lg, 12px);
-        overflow: hidden;
-        border: 1px solid var(--border-light, #e2e8f0);
-        background: #ffffff;
-    }
-    .pos-product-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 20px -5px rgba(20, 54, 40, 0.1);
-        border-color: var(--brand-forest, #143628);
-    }
-    .pos-product-card:active {
-        transform: scale(0.98);
-    }
-    .pos-product-card.in-cart {
-        border-color: #10b981 !important;
-        box-shadow: 0 0 0 1px #10b981;
-    }
-    .pos-product-img {
-        width: 100%;
-        height: 110px;
-        object-fit: cover;
-        background-color: #f8fafc;
-    }
-    .category-filter-bar {
-        overflow-x: auto;
-        white-space: nowrap;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-    }
-    .category-filter-bar::-webkit-scrollbar {
-        display: none;
-    }
-    .category-pill {
-        border-radius: 50rem;
-        padding: 0.38rem 0.9rem;
-        font-size: 0.8rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.15s ease;
-        border: 1px solid #e2e8f0;
-        background: #ffffff;
-        color: #475569;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-    }
-    .category-pill:hover {
-        background: #f1f5f9;
-        color: #0f172a;
-    }
-    .category-pill.active {
-        background: var(--brand-forest, #143628) !important;
-        color: var(--brand-lime, #B4F105) !important;
-        border-color: var(--brand-forest, #143628) !important;
-    }
-    .cart-items-scroll {
-        max-height: 340px;
-        overflow-y: auto;
-        scrollbar-width: thin;
-        scrollbar-color: #cbd5e1 transparent;
-    }
-    .cart-items-scroll::-webkit-scrollbar {
-        width: 4px;
-    }
-    .cart-items-scroll::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 4px;
-    }
-    .btn-stepper {
-        width: 28px;
-        height: 28px;
-        padding: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 6px;
-        font-weight: bold;
-    }
-    .product-grid-container {
-        max-height: calc(100vh - 220px);
-        overflow-y: auto;
-        padding-right: 4px;
-        scrollbar-width: thin;
-    }
-</style>
-
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Pencatatan Penjualan (Kasir / POS)</h1>
-        <p class="text-muted small m-0 mt-1">Klik langsung pada kartu barang di bawah untuk memasukkan ke keranjang belanja</p>
+        <h1>Kasir</h1>
+        <p>Pilih produk untuk memulai transaksi</p>
     </div>
-    <div class="d-flex gap-2">
-        <a href="{{ route('transactions.index') }}" class="btn btn-outline-secondary">
-            <i class="bi bi-clock-history"></i> Riwayat Penjualan
-        </a>
+    <div class="page-actions">
+        <a href="{{ route('transactions.index') }}" class="btn btn-quiet">Riwayat Penjualan</a>
     </div>
 </div>
 
 <form action="{{ route('transactions.store') }}" method="POST" id="transactionForm">
     @csrf
 
-    <div class="row g-4">
+    <div class="row g-3">
         <!-- Kolom Kiri: Katalog Barang POS (Grid Interaktif) -->
-        <div class="col-lg-7 col-xl-8">
-            <div class="card-custom mb-4 p-3 p-md-4">
+        <div class="col-lg-7 col-xxl-8">
+            <div class="card-custom pos-catalog">
                 
                 <!-- Toolbar Pencarian & Kategori -->
                 <div class="row g-2 align-items-center mb-3">
@@ -121,8 +28,8 @@
                             <span class="input-group-text bg-white border-end-0 text-muted">
                                 <i class="bi bi-search"></i>
                             </span>
-                            <input type="text" id="posSearchInput" class="form-control border-start-0 ps-0" placeholder="Cari nama barang atau kode SKU..." autocomplete="off">
-                            <button class="btn btn-outline-secondary border-start-0 d-none" type="button" id="btnClearSearch">
+                            <input type="text" id="posSearchInput" class="form-control border-start-0 ps-0" placeholder="Cari produk atau SKU" aria-label="Cari produk atau SKU" autocomplete="off">
+                            <button class="btn btn-outline-secondary border-start-0 d-none" type="button" id="btnClearSearch" aria-label="Hapus pencarian">
                                 <i class="bi bi-x-lg"></i>
                             </button>
                         </div>
@@ -133,19 +40,19 @@
                 </div>
 
                 <!-- Category Filter Pills -->
-                <div class="category-filter-bar d-flex gap-2 pb-2 mb-3">
-                    <button type="button" class="category-pill active" data-category="all">
+                <div class="category-filter-bar d-flex gap-2 pb-2 mb-3" role="group" aria-label="Filter kategori">
+                    <button type="button" class="category-pill active" aria-pressed="true" data-category="all">
                         <span>Semua</span>
-                        <span class="badge bg-light text-dark rounded-pill" style="font-size: 0.65rem;">{{ count($products) }}</span>
+                        <span class="category-count">{{ count($products) }}</span>
                     </button>
                     @foreach($categories as $cat)
                         @php
                             $catCount = $products->where('kategori_id', $cat->id)->count();
                         @endphp
                         @if($catCount > 0)
-                            <button type="button" class="category-pill" data-category="{{ $cat->id }}">
+                            <button type="button" class="category-pill" aria-pressed="false" data-category="{{ $cat->id }}">
                                 <span>{{ $cat->nama }}</span>
-                                <span class="badge bg-light text-dark rounded-pill" style="font-size: 0.65rem;">{{ $catCount }}</span>
+                                <span class="category-count">{{ $catCount }}</span>
                             </button>
                         @endif
                     @endforeach
@@ -153,78 +60,51 @@
 
                 <!-- Product Grid Cards -->
                 <div class="product-grid-container">
-                    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-3 row-cols-xl-4 g-3" id="productGrid">
+                    <div class="row row-cols-2 row-cols-md-3 row-cols-xxl-4 g-2" id="productGrid">
                         @forelse($products as $prod)
                             <div class="col product-card-col" 
                                  data-category="{{ $prod->kategori_id }}"
                                  data-search="{{ strtolower($prod->nama_barang . ' ' . $prod->kode_barang . ' ' . ($prod->kategori->nama ?? '')) }}">
                                 
-                                <div class="pos-product-card h-100 d-flex flex-column justify-content-between position-relative"
-                                     data-id="{{ $prod->id }}"
-                                     data-nama="{{ $prod->nama_barang }}"
-                                     data-kode="{{ $prod->kode_barang }}"
-                                     data-harga="{{ $prod->harga_jual }}"
-                                     data-stok="{{ $prod->stok_saat_ini }}"
-                                     data-satuan="{{ $prod->satuan }}"
-                                     id="card-prod-{{ $prod->id }}">
-                                    
-                                    <!-- In-cart Badge -->
-                                    <div class="position-absolute top-0 end-0 m-2 pos-cart-badge d-none" id="badge-prod-{{ $prod->id }}">
-                                        <span class="badge bg-success rounded-pill shadow-sm d-flex align-items-center gap-1 px-2 py-1" style="font-size: 0.72rem;">
-                                            <i class="bi bi-cart-check-fill"></i> <span class="badge-qty">0</span>
+                                <button type="button" class="pos-product-card"
+                                        data-id="{{ $prod->id }}" data-nama="{{ $prod->nama_barang }}"
+                                        data-kode="{{ $prod->kode_barang }}" data-harga="{{ $prod->harga_jual }}"
+                                        data-stok="{{ $prod->stok_saat_ini }}" data-satuan="{{ $prod->satuan }}"
+                                        aria-label="Tambah {{ $prod->nama_barang }} ke keranjang"
+                                        id="card-prod-{{ $prod->id }}">
+                                    <span class="pos-product-media">
+                                        @if($prod->gambar_url)
+                                            <img src="{{ $prod->gambar_url }}" alt="" class="pos-product-img" loading="lazy" width="48" height="48">
+                                        @else
+                                            <span class="pos-product-img pos-product-placeholder" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                                        @endif
+                                        <span class="pos-stock-label {{ $prod->stok_saat_ini <= $prod->stok_minimum ? 'status-badge-critical' : '' }}">
+                                            Stok {{ $prod->stok_saat_ini }} {{ $prod->satuan }}
                                         </span>
-                                    </div>
-
-                                    <div>
-                                        <!-- Product Image -->
-                                        <div class="position-relative">
-                                            @if($prod->gambar_url)
-                                                <img src="{{ $prod->gambar_url }}" alt="{{ $prod->nama_barang }}" class="pos-product-img">
-                                            @else
-                                                <div class="pos-product-img d-flex align-items-center justify-content-center text-muted">
-                                                    <i class="bi bi-box-seam fs-1 opacity-25"></i>
-                                                </div>
-                                            @endif
-                                            
-                                            <!-- Stok Ribbon -->
-                                            <div class="position-absolute bottom-0 start-0 m-1">
-                                                <span class="badge {{ $prod->stok_saat_ini <= $prod->stok_minimum ? 'bg-danger' : 'bg-dark bg-opacity-75' }}" style="font-size: 0.65rem;">
-                                                    Stok: {{ $prod->stok_saat_ini }} {{ $prod->satuan }}
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <!-- Card Info -->
-                                        <div class="p-2">
-                                            <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
-                                                <span class="badge rounded-pill text-truncate" style="font-size: 0.62rem; max-width: 90px; background-color: {{ $prod->kategori->warna ?? '#10B981' }}20; color: {{ $prod->kategori->warna ?? '#10B981' }};">
-                                                    {{ $prod->kategori->nama ?? 'Umum' }}
-                                                </span>
-                                                <span class="text-muted" style="font-size: 0.65rem;">{{ $prod->kode_barang }}</span>
-                                            </div>
-                                            <div class="fw-bold text-dark text-truncate-2" style="font-size: 0.8rem; line-height: 1.25; min-height: 2rem;" title="{{ $prod->nama_barang }}">
-                                                {{ $prod->nama_barang }}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Bottom Price & Add Action -->
-                                    <div class="p-2 pt-0 border-top bg-light bg-opacity-50 mt-1 d-flex align-items-center justify-content-between">
-                                        <div>
-                                            <div class="fw-bold text-success" style="font-size: 0.85rem;">
-                                                {{ formatRupiah($prod->harga_jual) }}
-                                            </div>
-                                            <div class="text-muted" style="font-size: 0.62rem;">/ {{ $prod->satuan }}</div>
-                                        </div>
-                                        <button type="button" class="btn btn-sm btn-brand-lime rounded-circle p-0 d-flex align-items-center justify-content-center shadow-sm" style="width: 28px; height: 28px;" title="Tambah barang">
-                                            <i class="bi bi-plus fs-5"></i>
-                                        </button>
-                                    </div>
-                                </div>
+                                        <span class="pos-quantity pos-in-cart-label d-none" id="badge-prod-{{ $prod->id }}">
+                                            <span class="badge-qty">0</span> di keranjang
+                                        </span>
+                                    </span>
+                                    <span class="pos-product-label">
+                                        @if($prod->kategori)
+                                            <span class="pos-category">
+                                                <span style="background-color: {{ $prod->kategori->warna }}" aria-hidden="true"></span>
+                                                {{ $prod->kategori->nama }}
+                                            </span>
+                                        @endif
+                                        <span class="d-block small text-muted">{{ $prod->kode_barang }}</span>
+                                        <strong class="d-block">{{ $prod->nama_barang }}</strong>
+                                    </span>
+                                    <span class="pos-product-footer">
+                                        <span class="pos-product-price">
+                                            {{ formatRupiah($prod->harga_jual) }} <small class="text-muted fw-normal">/ {{ $prod->satuan }}</small>
+                                        </span>
+                                        <span class="pos-product-add" aria-hidden="true"><i class="bi bi-plus-lg"></i></span>
+                                    </span>
+                                </button>
                             </div>
                         @empty
                             <div class="col-12 py-5 text-center text-muted">
-                                <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
                                 Belum ada barang aktif dengan stok tersedia.
                             </div>
                         @endforelse
@@ -232,7 +112,6 @@
 
                     <!-- Empty State for Filter/Search -->
                     <div id="noProductMatch" class="d-none text-center py-5 text-muted">
-                        <i class="bi bi-search fs-2 d-block mb-2 text-secondary opacity-50"></i>
                         <div class="fw-semibold text-dark">Tidak ada produk yang cocok</div>
                         <p class="small text-muted mb-0">Coba ubah kata kunci pencarian atau pilih kategori lain.</p>
                     </div>
@@ -241,15 +120,13 @@
         </div>
 
         <!-- Kolom Kanan: Keranjang Belanja & Rincian Pembayaran -->
-        <div class="col-lg-5 col-xl-4">
-            <div class="card-custom position-sticky" style="top: 85px;">
+        <div class="col-lg-5 col-xxl-4">
+            <div class="card-custom pos-cart" id="pos-cart" tabindex="-1">
                 <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
-                    <h5 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
-                        <i class="bi bi-cart3 text-success"></i>
-                        <span>Keranjang Belanja</span>
-                        <span class="badge bg-success rounded-pill small" id="cartCountBadge" style="font-size: 0.75rem;">0</span>
-                    </h5>
-                    <button type="button" class="btn btn-sm btn-link text-danger text-decoration-none p-0 d-none" id="btnClearCart" title="Kosongkan seluruh keranjang">
+                    <h2 class="h5 m-0 d-flex align-items-center gap-2">
+                        Keranjang <span class="pos-quantity" id="cartCountBadge">0</span>
+                    </h2>
+                    <button type="button" class="btn btn-sm btn-link text-danger d-none" id="btnClearCart" title="Kosongkan seluruh keranjang">
                         <i class="bi bi-trash"></i> Kosongkan
                     </button>
                 </div>
@@ -257,13 +134,7 @@
                 <!-- Container Item Keranjang -->
                 <div class="cart-items-scroll mb-3" id="cartItemsContainer">
                     <!-- Default Empty State -->
-                    <div id="emptyCartNotice" class="text-center py-4 text-muted">
-                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-2" style="width: 60px; height: 60px;">
-                            <i class="bi bi-bag-plus fs-2 text-secondary opacity-50"></i>
-                        </div>
-                        <div class="fw-semibold text-dark small">Keranjang masih kosong</div>
-                        <p class="text-muted small m-0" style="font-size: 0.75rem;">Klik produk di katalog untuk menambahkan pesanan</p>
-                    </div>
+                    <p id="emptyCartNotice" class="py-2 mb-0 small text-muted">Belum ada produk di keranjang.</p>
 
                     <!-- Dynamic Cart Item List -->
                     <div id="cartItemsList" class="d-flex flex-column gap-2"></div>
@@ -272,66 +143,75 @@
                 <!-- Detail Pelanggan & Metode Pembayaran -->
                 <div class="border-top pt-3">
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold text-dark mb-1">Nama Pembeli / Pelanggan</label>
-                        <input type="text" name="nama_pelanggan" class="form-control form-control-sm" placeholder="Contoh: Pak Slamet / Pelanggan Umum" value="{{ old('nama_pelanggan', 'Pelanggan Umum') }}">
+                        <label class="form-label" for="customerName">Nama pelanggan</label>
+                        <input type="text" name="nama_pelanggan" id="customerName" class="form-control form-control-sm" placeholder="Contoh: Pak Slamet / Pelanggan Umum" value="{{ old('nama_pelanggan', 'Pelanggan Umum') }}">
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold text-dark mb-1">Metode Pembayaran <span class="text-danger">*</span></label>
-                        <div class="d-flex gap-2">
-                            <input type="radio" class="btn-check" name="metode_pembayaran" id="pay_cash" value="cash" checked>
+                        <fieldset>
+                            <legend class="form-label">Metode pembayaran</legend>
+                            <div class="pos-payment-methods">
+                            <input type="radio" class="btn-check" name="metode_pembayaran" id="pay_cash" value="cash" @checked(old('metode_pembayaran', 'cash') === 'cash')>
                             <label class="btn btn-outline-success btn-sm flex-fill fw-semibold py-2" for="pay_cash">
-                                <i class="bi bi-cash me-1"></i> Tunai
+                                Tunai
                             </label>
 
-                            <input type="radio" class="btn-check" name="metode_pembayaran" id="pay_transfer" value="transfer">
+                            <input type="radio" class="btn-check" name="metode_pembayaran" id="pay_transfer" value="transfer" @checked(old('metode_pembayaran') === 'transfer')>
                             <label class="btn btn-outline-success btn-sm flex-fill fw-semibold py-2" for="pay_transfer">
-                                <i class="bi bi-bank me-1"></i> Transfer
+                                Transfer
                             </label>
 
-                            <input type="radio" class="btn-check" name="metode_pembayaran" id="pay_qris" value="qris">
+                            <input type="radio" class="btn-check" name="metode_pembayaran" id="pay_qris" value="qris" @checked(old('metode_pembayaran') === 'qris')>
                             <label class="btn btn-outline-success btn-sm flex-fill fw-semibold py-2" for="pay_qris">
-                                <i class="bi bi-qr-code me-1"></i> QRIS
+                                QRIS
                             </label>
-                        </div>
+                            </div>
+                        </fieldset>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold text-dark mb-1">Diskon Penjualan (Rp)</label>
+                        <label class="form-label" for="diskonInput">Diskon (Rp)</label>
                         <input type="number" name="diskon" id="diskonInput" class="form-control form-control-sm" value="0" min="0" step="100">
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold text-dark mb-1">Catatan Transaksi</label>
-                        <input type="text" name="catatan" class="form-control form-control-sm" placeholder="Catatan tambahan (opsional)...">
+                        <label class="form-label" for="transactionNote">Catatan transaksi</label>
+                        <input type="text" name="catatan" id="transactionNote" class="form-control form-control-sm" placeholder="Opsional" value="{{ old('catatan') }}">
                     </div>
 
                     <!-- Ringkasan Nominal Total -->
-                    <div class="p-3 rounded-3 mb-3" style="background-color: var(--bs-body-bg, #f8fafc); border: 1px solid var(--border-light, #e2e8f0);">
+                    <div class="pos-total-box mb-3">
                         <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted small">Subtotal:</span>
+                            <span class="text-muted small">Subtotal</span>
                             <span class="fw-semibold text-dark" id="displaySubtotal">Rp 0</span>
                         </div>
                         <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted small">Diskon:</span>
+                            <span class="text-muted small">Diskon</span>
                             <span class="fw-semibold text-danger" id="displayDiskon">- Rp 0</span>
                         </div>
                         <hr class="my-2">
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="fw-bold text-dark">Total Bayar:</span>
-                            <span class="h4 fw-bold text-success m-0" id="displayTotal">Rp 0</span>
+                            <span class="fw-bold text-dark">Total bayar</span>
+                            <span class="pos-total-value" id="displayTotal">Rp 0</span>
                         </div>
                     </div>
 
                     <!-- Tombol Checkout -->
-                    <button type="submit" id="btnSubmitTx" class="btn btn-brand-lime w-100 py-3 fw-bold fs-6 shadow-sm" disabled>
-                        <i class="bi bi-printer me-1"></i> Simpan Transaksi & Cetak
+                    <button type="submit" id="btnSubmitTx" class="btn btn-brand w-100" disabled>
+                        Simpan Transaksi
                     </button>
                 </div>
             </div>
         </div>
     </div>
 </form>
+
+<div class="pos-mobile-summary" id="mobileCartSummary" hidden>
+    <a class="btn btn-brand w-100 justify-content-between" href="#pos-cart">
+        <span id="mobileCartLabel">Lihat keranjang</span>
+        <span id="mobileCartTotal"></span>
+    </a>
+</div>
 @endsection
 
 @push('scripts')
@@ -339,7 +219,6 @@
 document.addEventListener("DOMContentLoaded", function () {
     let cart = [];
 
-    const productGrid = document.getElementById('productGrid');
     const posCards = document.querySelectorAll('.pos-product-card');
     const posCols = document.querySelectorAll('.product-card-col');
     const posSearchInput = document.getElementById('posSearchInput');
@@ -348,7 +227,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const visibleProductCount = document.getElementById('visibleProductCount');
     const noProductMatch = document.getElementById('noProductMatch');
 
-    const cartItemsContainer = document.getElementById('cartItemsContainer');
     const cartItemsList = document.getElementById('cartItemsList');
     const emptyCartNotice = document.getElementById('emptyCartNotice');
     const cartCountBadge = document.getElementById('cartCountBadge');
@@ -359,6 +237,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const displayDiskon = document.getElementById('displayDiskon');
     const displayTotal = document.getElementById('displayTotal');
     const btnSubmitTx = document.getElementById('btnSubmitTx');
+    const mobileCartSummary = document.getElementById('mobileCartSummary');
+    const mobileCartLabel = document.getElementById('mobileCartLabel');
+    const mobileCartTotal = document.getElementById('mobileCartTotal');
 
     let currentCategory = 'all';
 
@@ -408,8 +289,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     categoryPills.forEach(pill => {
         pill.addEventListener('click', function () {
-            categoryPills.forEach(p => p.classList.remove('active'));
-            this.classList.add('active');
+            categoryPills.forEach(p => {
+                const selected = p === this;
+                p.classList.toggle('active', selected);
+                p.setAttribute('aria-pressed', String(selected));
+            });
             currentCategory = this.getAttribute('data-category');
             filterProducts();
         });
@@ -442,10 +326,12 @@ document.addEventListener("DOMContentLoaded", function () {
     function renderCart() {
         const totalItemsCount = cart.reduce((sum, item) => sum + item.qty, 0);
         cartCountBadge.textContent = totalItemsCount;
+        mobileCartSummary.hidden = cart.length === 0;
+        mobileCartLabel.textContent = 'Lihat keranjang (' + totalItemsCount + ')';
 
         if (cart.length === 0) {
             emptyCartNotice.classList.remove('d-none');
-            cartItemsList.innerHTML = '';
+            cartItemsList.replaceChildren();
             btnClearCart.classList.add('d-none');
             btnSubmitTx.disabled = true;
 
@@ -468,38 +354,37 @@ document.addEventListener("DOMContentLoaded", function () {
             subtotal += lineTotal;
 
             listHtml += `
-                <div class="card p-2 border shadow-xs rounded-3 bg-white">
+                <div class="pos-cart-line">
                     <input type="hidden" name="items[${index}][product_id]" value="${item.id}">
                     <input type="hidden" name="items[${index}][jumlah]" value="${item.qty}">
                     
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
                         <div>
-                            <div class="fw-bold text-dark small line-clamp-1" title="${item.nama}">${item.nama}</div>
-                            <div class="text-muted" style="font-size: 0.7rem;">
-                                <code>${item.kode}</code> &bull; ${formatIDR(item.harga)} / ${item.satuan}
+                            <div class="fw-semibold small" data-cart-name></div>
+                            <div class="text-muted small">
+                                <span data-cart-code></span> &middot; ${formatIDR(item.harga)} / <span data-cart-unit></span>
                             </div>
                         </div>
-                        <button type="button" class="btn btn-link text-danger p-0 border-0 btn-remove-item" data-index="${index}" title="Hapus dari keranjang">
-                            <i class="bi bi-x-circle-fill"></i>
+                        <button type="button" class="btn btn-sm btn-light text-danger btn-stepper btn-remove-item" data-index="${index}" aria-label="Hapus dari keranjang">
+                            <i class="bi bi-x-lg" aria-hidden="true"></i>
                         </button>
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center mt-1 pt-1 border-top">
                         <!-- Stepper Qty -->
                         <div class="d-flex align-items-center gap-1">
-                            <button type="button" class="btn btn-outline-secondary btn-stepper btn-minus-qty" data-index="${index}">
+                            <button type="button" class="btn btn-quiet btn-stepper btn-minus-qty" data-index="${index}" aria-label="Kurangi jumlah">
                                 <i class="bi bi-dash"></i>
                             </button>
-                            <input type="number" class="form-control form-control-sm text-center item-qty-input px-1" 
-                                   style="width: 52px; font-weight: 600;" 
+                            <input type="number" class="form-control form-control-sm text-center item-qty-input px-1"
+                                   aria-label="Jumlah barang"
                                    data-index="${index}" 
                                    value="${item.qty}" 
                                    min="1" 
                                    max="${item.stok}">
-                            <button type="button" class="btn btn-outline-secondary btn-stepper btn-plus-qty" data-index="${index}">
+                            <button type="button" class="btn btn-quiet btn-stepper btn-plus-qty" data-index="${index}" aria-label="Tambah jumlah">
                                 <i class="bi bi-plus"></i>
                             </button>
-                            <span class="text-muted ms-1" style="font-size: 0.7rem;">${item.satuan}</span>
                         </div>
                         
                         <!-- Subtotal -->
@@ -512,6 +397,12 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         cartItemsList.innerHTML = listHtml;
+        Array.from(cartItemsList.children).forEach((row, index) => {
+            const item = cart[index];
+            row.querySelector('[data-cart-name]').textContent = item.nama;
+            row.querySelector('[data-cart-code]').textContent = item.kode;
+            row.querySelector('[data-cart-unit]').textContent = item.satuan;
+        });
 
         const diskon = parseFloat(diskonInput.value) || 0;
         const total = Math.max(0, subtotal - diskon);
@@ -519,6 +410,7 @@ document.addEventListener("DOMContentLoaded", function () {
         displaySubtotal.innerText = formatIDR(subtotal);
         displayDiskon.innerText = '- ' + formatIDR(diskon);
         displayTotal.innerText = formatIDR(total);
+        mobileCartTotal.textContent = formatIDR(total);
 
         updateCardBadges();
 

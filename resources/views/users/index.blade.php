@@ -3,61 +3,32 @@
 @section('title', 'Kelola Pengguna')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Kelola Pengguna & Peran</h1>
-        <p class="text-muted small m-0 mt-1">Daftar pengguna sistem Tanikuy dengan hak akses Administrator dan Kasir</p>
+        <h1>Pengguna</h1>
     </div>
     <div>
-        <a href="{{ route('users.create') }}" class="btn btn-brand-lime">
+        <a href="{{ route('users.create') }}" class="btn btn-brand">
             <i class="bi bi-person-plus-fill"></i>
             <span>Tambah Pengguna Baru</span>
         </a>
     </div>
 </div>
 
-<!-- KPI Mini Cards -->
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card-custom py-3 border-start border-4 border-success">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <div class="text-muted small fw-semibold text-uppercase">Total Pengguna</div>
-                    <div class="h3 fw-bold text-dark m-0">{{ $users->total() }} Akun</div>
-                </div>
-                <div class="p-3 bg-light rounded-circle text-success">
-                    <i class="bi bi-people-fill fs-3"></i>
-                </div>
-            </div>
-        </div>
+<dl class="metric-grid metric-grid-three">
+    <div class="metric-card">
+        <dt>Total pengguna</dt>
+        <dd class="metric-value">{{ $users->total() }} Akun</dd>
     </div>
-    <div class="col-md-4">
-        <div class="card-custom py-3 border-start border-4 border-primary">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <div class="text-muted small fw-semibold text-uppercase">Administrator</div>
-                    <div class="h3 fw-bold text-primary m-0">{{ $totalAdmins }} Akun</div>
-                </div>
-                <div class="p-3 bg-light rounded-circle text-primary">
-                    <i class="bi bi-shield-lock-fill fs-3"></i>
-                </div>
-            </div>
-        </div>
+    <div class="metric-card">
+        <dt>Administrator</dt>
+        <dd class="metric-value text-primary">{{ $totalAdmins }} Akun</dd>
     </div>
-    <div class="col-md-4">
-        <div class="card-custom py-3 border-start border-4 border-warning">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <div class="text-muted small fw-semibold text-uppercase">Kasir (POS)</div>
-                    <div class="h3 fw-bold text-warning m-0">{{ $totalKasir }} Akun</div>
-                </div>
-                <div class="p-3 bg-light rounded-circle text-warning">
-                    <i class="bi bi-cart-check-fill fs-3"></i>
-                </div>
-            </div>
-        </div>
+    <div class="metric-card">
+        <dt>Kasir</dt>
+        <dd class="metric-value text-warning">{{ $totalKasir }} Akun</dd>
     </div>
-</div>
+</dl>
 
 <div class="table-card-custom">
     <!-- Filter Bar -->
@@ -79,7 +50,7 @@
                 </select>
             </div>
             <div class="col-md-2 d-flex gap-2">
-                <button type="submit" class="btn btn-brand-forest w-100">
+                <button type="submit" class="btn btn-forest w-100">
                     <i class="bi bi-filter"></i> Filter
                 </button>
                 @if($search || $role)
@@ -94,7 +65,7 @@
     <!-- Table -->
     <div class="table-responsive">
         <table class="table table-hover align-middle m-0">
-            <thead class="table-light text-muted small text-uppercase">
+            <thead class="table-light text-muted small">
                 <tr>
                     <th class="ps-4">Pengguna</th>
                     <th>Email</th>

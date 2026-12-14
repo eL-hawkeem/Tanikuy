@@ -3,13 +3,12 @@
 @section('title', 'Riwayat Penjualan')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Riwayat Penjualan & Faktur</h1>
-        <p class="text-muted small m-0 mt-1">Daftar transaksi penjualan kasir Tanikuy dan pencetakan faktur</p>
+        <h1>Riwayat Penjualan</h1>
     </div>
-    <div class="d-flex gap-2">
-        <a href="{{ route('transactions.create') }}" class="btn btn-brand-lime">
+    <div class="page-actions">
+        <a href="{{ route('transactions.create') }}" class="btn btn-brand">
             <i class="bi bi-cart-plus-fill"></i> Transaksi Baru
         </a>
     </div>
@@ -44,7 +43,7 @@
                 <input type="date" name="end_date" class="form-control" value="{{ $endDate }}" placeholder="Sampai Tanggal">
             </div>
             <div class="col-md-1">
-                <button type="submit" class="btn btn-brand-forest w-100" title="Terapkan Filter">
+                <button type="submit" class="btn btn-forest w-100" title="Terapkan Filter">
                     <i class="bi bi-search"></i>
                 </button>
             </div>
@@ -54,7 +53,7 @@
     <!-- Responsive Table -->
     <div class="table-responsive">
         <table class="table table-hover align-middle m-0">
-            <thead class="table-light text-muted small text-uppercase">
+            <thead class="table-light text-muted small">
                 <tr>
                     <th class="ps-4">No. Invoice & Tanggal</th>
                     <th>Nama Pembeli</th>

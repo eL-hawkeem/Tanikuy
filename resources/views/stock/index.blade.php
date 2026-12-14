@@ -3,67 +3,39 @@
 @section('title', 'Pemantauan Stok')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Pemantauan Stok Otomatis</h1>
-        <p class="text-muted small m-0 mt-1">Status ketersediaan stok produk dan tindakan pemesanan</p>
+        <h1>Pemantauan Stok</h1>
     </div>
     @if(auth()->user()->isAdmin())
-    <div class="d-flex gap-2">
+    <div class="page-actions">
         <a href="{{ route('stock.movements') }}" class="btn btn-outline-secondary">
             <i class="bi bi-clock-history"></i> Riwayat Pergerakan Stok
         </a>
-        <button type="button" class="btn btn-brand-lime" data-bs-toggle="modal" data-bs-target="#restockModal">
+        <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#restockModal">
             <i class="bi bi-box-arrow-in-down"></i> Terima Barang Masuk
         </button>
     </div>
     @endif
 </div>
 
-<!-- Status Filter Cards -->
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <a href="{{ route('stock.index', ['status_stok' => 'critical']) }}" class="text-decoration-none">
-            <div class="card-custom py-3 {{ $statusStok === 'critical' ? 'border-danger' : '' }}" style="border-left: 5px solid var(--sys-red);">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small fw-semibold text-uppercase">Stok Kritis (&le; Minimum)</div>
-                        <div class="h3 fw-bold text-danger m-0">{{ $criticalCount }} SKU</div>
-                    </div>
-                    <i class="bi bi-exclamation-octagon-fill fs-2 text-danger"></i>
-                </div>
-            </div>
-        </a>
-    </div>
-
-    <div class="col-md-4">
-        <a href="{{ route('stock.index', ['status_stok' => 'warning']) }}" class="text-decoration-none">
-            <div class="card-custom py-3 {{ $statusStok === 'warning' ? 'border-warning' : '' }}" style="border-left: 5px solid var(--sys-orange);">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small fw-semibold text-uppercase">Peringatan Menipis</div>
-                        <div class="h3 fw-bold text-warning m-0">{{ $warningCount }} SKU</div>
-                    </div>
-                    <i class="bi bi-exclamation-triangle-fill fs-2 text-warning"></i>
-                </div>
-            </div>
-        </a>
-    </div>
-
-    <div class="col-md-4">
-        <a href="{{ route('stock.index', ['status_stok' => 'normal']) }}" class="text-decoration-none">
-            <div class="card-custom py-3 {{ $statusStok === 'normal' ? 'border-success' : '' }}" style="border-left: 5px solid var(--sys-green);">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small fw-semibold text-uppercase">Kondisi Aman</div>
-                        <div class="h3 fw-bold text-success m-0">{{ $normalCount }} SKU</div>
-                    </div>
-                    <i class="bi bi-check-circle-fill fs-2 text-success"></i>
-                </div>
-            </div>
-        </a>
-    </div>
-</div>
+<nav class="metric-grid metric-grid-three" aria-label="Filter status stok">
+    <a href="{{ route('stock.index', ['status_stok' => 'critical']) }}" class="metric-card stock-filter stock-filter-critical"
+       @if($statusStok === 'critical') aria-current="page" @endif>
+        <span class="small text-muted">Stok kritis</span>
+        <strong class="metric-value text-danger">{{ $criticalCount }}</strong>
+    </a>
+    <a href="{{ route('stock.index', ['status_stok' => 'warning']) }}" class="metric-card stock-filter stock-filter-warning"
+       @if($statusStok === 'warning') aria-current="page" @endif>
+        <span class="small text-muted">Stok menipis</span>
+        <strong class="metric-value text-warning">{{ $warningCount }}</strong>
+    </a>
+    <a href="{{ route('stock.index', ['status_stok' => 'normal']) }}" class="metric-card stock-filter stock-filter-normal"
+       @if($statusStok === 'normal') aria-current="page" @endif>
+        <span class="small text-muted">Stok aman</span>
+        <strong class="metric-value text-success">{{ $normalCount }}</strong>
+    </a>
+</nav>
 
 <div class="table-card-custom">
     <div class="table-card-header">
@@ -105,7 +77,7 @@
 
     <div class="table-responsive">
         <table class="table table-hover align-middle m-0">
-            <thead class="table-light text-muted small text-uppercase">
+            <thead class="table-light text-muted small">
                 <tr>
                     <th class="ps-4">Kode & Nama Barang</th>
                     <th>Kategori</th>
@@ -169,7 +141,7 @@
                     <!-- Restock Single Modal -->
                     <div class="modal fade" id="restockItemModal{{ $prod->id }}" tabindex="-1">
                         <div class="modal-dialog">
-                            <div class="modal-content" style="border-radius: var(--radius-xl);">
+                            <div class="modal-content">
                                 <form action="{{ route('stock.restock') }}" method="POST">
                                     @csrf
                                     <input type="hidden" name="product_id" value="{{ $prod->id }}">
@@ -197,7 +169,7 @@
                                     </div>
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                                        <button type="submit" class="btn btn-brand-lime">Tambah ke Stok</button>
+                                        <button type="submit" class="btn btn-brand">Tambah ke Stok</button>
                                     </div>
                                 </form>
                             </div>
@@ -207,7 +179,7 @@
                     <!-- Adjustment Modal -->
                     <div class="modal fade" id="adjustModal{{ $prod->id }}" tabindex="-1">
                         <div class="modal-dialog">
-                            <div class="modal-content" style="border-radius: var(--radius-xl);">
+                            <div class="modal-content">
                                 <form action="{{ route('stock.adjust') }}" method="POST">
                                     @csrf
                                     <input type="hidden" name="product_id" value="{{ $prod->id }}">
@@ -257,7 +229,7 @@
 <!-- Global Restock Modal -->
 <div class="modal fade" id="restockModal" tabindex="-1">
     <div class="modal-dialog">
-        <div class="modal-content" style="border-radius: var(--radius-xl);">
+        <div class="modal-content">
             <form action="{{ route('stock.restock') }}" method="POST">
                 @csrf
                 <div class="modal-header">
@@ -289,7 +261,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-brand-lime">Simpan Barang Masuk</button>
+                    <button type="submit" class="btn btn-brand">Simpan Barang Masuk</button>
                 </div>
             </form>
         </div>

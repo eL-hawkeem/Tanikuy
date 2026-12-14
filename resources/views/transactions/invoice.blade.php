@@ -4,126 +4,140 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Faktur {{ $transaction->nomor_transaksi }} — Tanikuy</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    @include('components.interface-styles')
     <style>
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: var(--bs-body-font-family);
             margin: 0;
             padding: 20px;
-            color: #0B130F;
+            color: var(--ink);
             background: #ffffff;
             font-size: 13px;
         }
         .invoice-box {
-            max-width: 600px;
+            max-width: 640px;
             margin: auto;
-            border: 1px solid #E9EFEF;
-            padding: 25px;
+            border: 1px solid var(--line);
+            padding: clamp(12px, 4vw, 24px);
             border-radius: 12px;
         }
         .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 2px solid #072F1F;
-            padding-bottom: 15px;
-            margin-bottom: 20px;
+            border-bottom: 2px solid var(--forest);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
         }
         .brand {
             font-size: 24px;
-            font-weight: 800;
-            color: #072F1F;
+            font-weight: 650;
+            color: var(--forest);
         }
-        .meta-table {
-            width: 100%;
-            margin-bottom: 20px;
+        .invoice-meta {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 16px;
+            margin-bottom: 16px;
         }
-        .meta-table td {
-            padding: 4px 0;
+        .invoice-meta dt {
+            color: var(--muted);
+            font-weight: 500;
+        }
+        .invoice-meta dd {
+            margin: 0;
+            overflow-wrap: anywhere;
         }
         .items-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
         .items-table th {
-            background: #F4F6F5;
-            padding: 8px 10px;
+            background: var(--subtle);
+            padding: 8px;
             text-align: left;
-            border-bottom: 1px solid #CBD5E1;
+            border-bottom: 1px solid var(--line);
             font-size: 12px;
-            text-transform: uppercase;
         }
         .items-table td {
-            padding: 8px 10px;
-            border-bottom: 1px solid #E9EFEF;
+            padding: 8px;
+            border-bottom: 1px solid var(--line);
         }
         .text-end { text-align: right; }
         .total-box {
-            background: #F4F6F5;
+            background: var(--subtle);
             padding: 12px 15px;
             border-radius: 8px;
             margin-top: 15px;
         }
         .footer {
-            margin-top: 25px;
+            margin-top: 24px;
             text-align: center;
-            font-size: 11px;
-            color: #6C7E75;
+            font-size: 12px;
+            color: var(--muted);
         }
-        .print-btn {
-            background: #072F1F;
-            color: #B4F105;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-bottom: 20px;
+        .invoice-table-scroll { overflow-x: auto; }
+        .items-table :is(th, td):not(:first-child) { white-space: nowrap; }
+        .items-table td:first-child { overflow-wrap: anywhere; }
+        @media (max-width: 575.98px) {
+            body { padding: 12px; }
+            .header { gap: 8px; }
         }
         @media print {
-            .no-print { display: none; }
+            .no-print { display: none !important; }
+            body { padding: 0; }
+            .invoice-table-scroll { overflow: visible; }
             .invoice-box { border: none; padding: 0; }
         }
     </style>
 </head>
 <body>
-    <div class="no-print" style="text-align: center;">
-        <button class="print-btn" onclick="window.print()">🖨️ Cetak / Simpan Faktur (PDF)</button>
+    <div class="no-print text-center mb-3">
+        <button type="button" class="btn btn-brand" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i> Cetak atau Simpan PDF</button>
     </div>
 
-    <div class="invoice-box">
+    <main class="invoice-box">
         <div class="header">
             <div>
                 <div class="brand">Tanikuy</div>
-                <div style="color: #6C7E75; font-size: 12px;">Solusi Cerdas Inventory UMKM Pertanian</div>
             </div>
             <div style="text-align: right;">
-                <div style="font-size: 16px; font-weight: bold;">FAKTUR PENJUALAN</div>
-                <div style="color: #072F1F; font-weight: bold;">{{ $transaction->nomor_transaksi }}</div>
+                <h1 class="fs-6 fw-semibold mb-1">Faktur penjualan</h1>
+                <div style="color: var(--forest); font-weight: bold;">{{ $transaction->nomor_transaksi }}</div>
             </div>
         </div>
 
-        <table class="meta-table">
-            <tr>
-                <td style="width: 50%;"><strong>Tanggal:</strong> {{ $transaction->tanggal->translatedFormat('d F Y, H:i') }}</td>
-                <td style="width: 50%;"><strong>Pembeli:</strong> {{ $transaction->nama_pelanggan ?? 'Pelanggan Umum' }}</td>
-            </tr>
-            <tr>
-                <td><strong>Metode Bayar:</strong> {{ strtoupper($transaction->metode_pembayaran) }}</td>
-                <td><strong>Kasir:</strong> {{ $transaction->user->name ?? 'Kasir Tanikuy' }}</td>
-            </tr>
-            <tr>
-                <td colspan="2"><strong>Status:</strong> {{ strtoupper($transaction->status) }}</td>
-            </tr>
-        </table>
+        <dl class="invoice-meta">
+            <div>
+                <dt>Tanggal</dt>
+                <dd>{{ $transaction->tanggal->locale('id')->translatedFormat('d F Y, H:i') }}</dd>
+            </div>
+            <div>
+                <dt>Pembeli</dt>
+                <dd>{{ $transaction->nama_pelanggan ?? 'Pelanggan Umum' }}</dd>
+            </div>
+            <div>
+                <dt>Metode pembayaran</dt>
+                <dd>{{ strtoupper($transaction->metode_pembayaran) }}</dd>
+            </div>
+            <div>
+                <dt>Kasir</dt>
+                <dd>{{ $transaction->user->name ?? 'Kasir Tanikuy' }}</dd>
+            </div>
+            <div>
+                <dt>Status</dt>
+                <dd>{{ $transaction->status === 'completed' ? 'Selesai' : 'Dibatalkan' }}</dd>
+            </div>
+        </dl>
 
+        <div class="invoice-table-scroll">
         <table class="items-table">
             <thead>
                 <tr>
-                    <th>Item Barang</th>
+                    <th>Produk</th>
                     <th>Harga</th>
-                    <th style="text-align: center;">Qty</th>
+                    <th style="text-align: center;">Jumlah</th>
                     <th class="text-end">Subtotal</th>
                 </tr>
             </thead>
@@ -132,7 +146,7 @@
                     <tr>
                         <td>
                             <strong>{{ $item->product->nama_barang ?? 'Item' }}</strong><br>
-                            <small style="color: #6C7E75;">{{ $item->product->kode_barang ?? '' }}</small>
+                            <small style="color: var(--muted);">{{ $item->product->kode_barang ?? '' }}</small>
                         </td>
                         <td>{{ formatRupiah($item->harga_satuan) }}</td>
                         <td style="text-align: center;">{{ $item->jumlah }} {{ $item->product->satuan ?? '' }}</td>
@@ -142,20 +156,22 @@
             </tbody>
         </table>
 
+        </div>
+
         <div class="total-box">
             <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
                 <span>Subtotal:</span>
                 <span>{{ formatRupiah($transaction->subtotal) }}</span>
             </div>
             @if($transaction->diskon > 0)
-                <div style="display: flex; justify-content: space-between; margin-bottom: 5px; color: #EF4444;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px; color: var(--sys-red);">
                     <span>Diskon:</span>
                     <span>- {{ formatRupiah($transaction->diskon) }}</span>
                 </div>
             @endif
-            <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: bold; border-top: 1px solid #CBD5E1; padding-top: 6px;">
+            <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: bold; border-top: 1px solid var(--line); padding-top: 6px;">
                 <span>Total Bayar:</span>
-                <span style="color: #072F1F;">{{ formatRupiah($transaction->total) }}</span>
+                <span style="color: var(--forest);">{{ formatRupiah($transaction->total) }}</span>
             </div>
         </div>
 
@@ -163,6 +179,6 @@
             Terima kasih telah berbelanja produk pertanian di Tanikuy.<br>
             Barang yang sudah dibeli tidak dapat ditukar kecuali ada perjanjian sebelumnya.
         </div>
-    </div>
+    </main>
 </body>
 </html>

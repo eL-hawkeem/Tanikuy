@@ -3,45 +3,38 @@
 @section('title', 'Laporan Penjualan')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Laporan Penjualan Bisnis</h1>
-        <p class="text-muted small m-0 mt-1">Rekapitulasi transaksi penjualan harian dan omset per periode</p>
+        <h1>Laporan Penjualan</h1>
+        <p>Omzet dan jumlah transaksi per periode</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="page-actions d-print-none">
         <a href="{{ route('reports.profit') }}" class="btn btn-outline-success">
             <i class="bi bi-graph-up-arrow"></i> Laporan Laba Kotor
         </a>
         <a href="{{ route('reports.stock') }}" class="btn btn-outline-secondary">
             <i class="bi bi-boxes"></i> Valuasi Inventaris
         </a>
-        <button type="button" class="btn btn-brand-lime" onclick="window.print()">
+        <button type="button" class="btn btn-brand" onclick="window.print()">
             <i class="bi bi-printer"></i> Cetak Laporan
         </button>
     </div>
 </div>
 
-<!-- KPI Summary Cards -->
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card-custom py-3">
-            <div class="text-muted small fw-semibold text-uppercase">Total Omset Penjualan</div>
-            <div class="h3 fw-bold text-success m-0">{{ formatRupiah($totalRevenue) }}</div>
-        </div>
+<dl class="metric-grid metric-grid-three">
+    <div class="metric-card">
+        <dt>Total omzet</dt>
+        <dd class="metric-value text-success">{{ formatRupiah($totalRevenue) }}</dd>
     </div>
-    <div class="col-md-4">
-        <div class="card-custom py-3">
-            <div class="text-muted small fw-semibold text-uppercase">Jumlah Transaksi</div>
-            <div class="h3 fw-bold text-dark m-0">{{ $totalTransactions }} Transaksi</div>
-        </div>
+    <div class="metric-card">
+        <dt>Jumlah transaksi</dt>
+        <dd class="metric-value">{{ $totalTransactions }} Transaksi</dd>
     </div>
-    <div class="col-md-4">
-        <div class="card-custom py-3">
-            <div class="text-muted small fw-semibold text-uppercase">Rata-rata Transaksi (Basket Size)</div>
-            <div class="h3 fw-bold text-dark m-0">{{ formatRupiah($averageTx) }}</div>
-        </div>
+    <div class="metric-card">
+        <dt>Rata-rata per transaksi</dt>
+        <dd class="metric-value">{{ formatRupiah($averageTx) }}</dd>
     </div>
-</div>
+</dl>
 
 <div class="table-card-custom">
     <div class="table-card-header">
@@ -59,7 +52,7 @@
                 </div>
             </div>
             <div class="col-md-4">
-                <button type="submit" class="btn btn-sm btn-brand-forest w-100">
+                <button type="submit" class="btn btn-sm btn-forest w-100">
                     <i class="bi bi-filter"></i> Tampilkan Rekap
                 </button>
             </div>
@@ -68,7 +61,7 @@
 
     <div class="table-responsive">
         <table class="table table-hover align-middle m-0">
-            <thead class="table-light text-muted small text-uppercase">
+            <thead class="table-light text-muted small">
                 <tr>
                     <th class="ps-4">Tanggal Transaksi</th>
                     <th>Jumlah Transaksi</th>

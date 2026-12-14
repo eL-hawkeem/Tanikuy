@@ -39,9 +39,10 @@ class DashboardController extends Controller
             ->count();
 
         // 2. Alert Produk Stok Kritis
-        $criticalProducts = Product::with(['kategori', 'supplier'])
-            ->where('status', 'active')
-            ->whereColumn('stok_saat_ini', '<=', 'stok_minimum')
+        $criticalStock = Product::where('status', 'active')
+            ->whereColumn('stok_saat_ini', '<=', 'stok_minimum');
+        $criticalProductCount = (clone $criticalStock)->count();
+        $criticalProducts = $criticalStock->with(['kategori', 'supplier'])
             ->orderBy('stok_saat_ini', 'asc')
             ->limit(6)
             ->get();
@@ -91,6 +92,7 @@ class DashboardController extends Controller
             'todayRevenue',
             'monthRevenue',
             'totalTransactionsMonth',
+            'criticalProductCount',
             'criticalProducts',
             'recentTransactions',
             'chartLabels',

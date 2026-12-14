@@ -3,10 +3,10 @@
 @section('title', 'Edit Pengguna ' . $user->name)
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Edit Pengguna: {{ $user->name }}</h1>
-        <p class="text-muted small m-0 mt-1">Perbarui profil dan peran akses pengguna</p>
+        <h1>Edit Pengguna</h1>
+        <p>{{ $user->name }}</p>
     </div>
     <a href="{{ route('users.index') }}" class="btn btn-outline-secondary">
         <i class="bi bi-arrow-left"></i> Kembali ke Daftar
@@ -98,7 +98,7 @@
 
                 <div class="d-flex justify-content-end gap-2 pt-3 border-top">
                     <a href="{{ route('users.index') }}" class="btn btn-outline-secondary">Batal</a>
-                    <button type="submit" class="btn btn-brand-lime px-4">
+                    <button type="submit" class="btn btn-brand px-4">
                         <i class="bi bi-check-lg"></i> Perbarui Pengguna
                     </button>
                 </div>

@@ -3,10 +3,9 @@
 @section('title', 'Tambah Barang Baru')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Tambah Barang Baru</h1>
-        <p class="text-muted small m-0 mt-1">Lengkapi data produk, foto barang, parameter harga, dan variabel kalkulasi EOQ</p>
+        <h1>Tambah Barang</h1>
     </div>
     <a href="{{ route('products.index') }}" class="btn btn-outline-secondary">
         <i class="bi bi-arrow-left"></i> Kembali
@@ -185,7 +184,7 @@
 
             <div class="col-12 text-end pt-3 border-top">
                 <a href="{{ route('products.index') }}" class="btn btn-light me-2">Batal</a>
-                <button type="submit" class="btn btn-brand-lime px-4">
+                <button type="submit" class="btn btn-brand px-4">
                     <i class="bi bi-check-lg"></i> Simpan Produk
                 </button>
             </div>

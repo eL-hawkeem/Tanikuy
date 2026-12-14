@@ -3,10 +3,10 @@
 @section('title', 'Riwayat Pergerakan Stok')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Audit Log Pergerakan Stok</h1>
-        <p class="text-muted small m-0 mt-1">Catatan riwayat barang masuk, keluar (penjualan), dan penyesuaian opname</p>
+        <h1>Pergerakan Stok</h1>
+        <p>Barang masuk, keluar, dan penyesuaian</p>
     </div>
     <a href="{{ route('stock.index') }}" class="btn btn-outline-secondary">
         <i class="bi bi-arrow-left"></i> Kembali ke Pemantauan
@@ -36,7 +36,7 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <button type="submit" class="btn btn-brand-forest w-100">
+                <button type="submit" class="btn btn-forest w-100">
                     <i class="bi bi-funnel"></i> Terapkan Filter
                 </button>
             </div>
@@ -46,7 +46,7 @@
     <!-- Table -->
     <div class="table-responsive">
         <table class="table table-hover align-middle m-0">
-            <thead class="table-light text-muted small text-uppercase">
+            <thead class="table-light text-muted small">
                 <tr>
                     <th class="ps-4">Waktu & Tanggal</th>
                     <th>Nama Barang</th>

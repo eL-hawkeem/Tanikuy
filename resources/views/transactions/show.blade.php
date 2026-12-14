@@ -3,16 +3,16 @@
 @section('title', 'Detail Transaksi ' . $transaction->nomor_transaksi)
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Detail Transaksi {{ $transaction->nomor_transaksi }}</h1>
-        <p class="text-muted small m-0 mt-1">Tanggal: {{ formatTanggal($transaction->tanggal, 'l, d F Y H:i') }}</p>
+        <h1>Transaksi {{ $transaction->nomor_transaksi }}</h1>
+        <p>{{ formatTanggal($transaction->tanggal, 'l, d F Y H:i') }}</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="page-actions">
         <a href="{{ route('transactions.index') }}" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left"></i> Kembali
         </a>
-        <a href="{{ route('transactions.invoice', $transaction) }}" target="_blank" class="btn btn-brand-lime">
+        <a href="{{ route('transactions.invoice', $transaction) }}" target="_blank" class="btn btn-brand">
             <i class="bi bi-printer"></i> Cetak Faktur / Nota
         </a>
     </div>
@@ -27,7 +27,7 @@
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle m-0">
-                    <thead class="table-light text-muted small text-uppercase">
+                    <thead class="table-light text-muted small">
                         <tr>
                             <th class="ps-4">Produk</th>
                             <th>Kategori</th>

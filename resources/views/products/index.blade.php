@@ -3,14 +3,13 @@
 @section('title', 'Kelola Barang')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Katalog Barang Pertanian</h1>
-        <p class="text-muted small m-0 mt-1">Daftar inventaris pupuk, benih, beras, pestisida, dan peralatan tani</p>
+        <h1>Katalog Barang</h1>
     </div>
     @if(auth()->user()->isAdmin())
     <div>
-        <a href="{{ route('products.create') }}" class="btn btn-brand-lime">
+        <a href="{{ route('products.create') }}" class="btn btn-brand">
             <i class="bi bi-plus-lg"></i>
             <span>Tambah Barang Baru</span>
         </a>
@@ -48,7 +47,7 @@
                 </select>
             </div>
             <div class="col-md-2 d-flex gap-2">
-                <button type="submit" class="btn btn-brand-forest w-100">
+                <button type="submit" class="btn btn-forest w-100">
                     <i class="bi bi-filter"></i> Filter
                 </button>
                 @if($search || $categoryId || $status)
@@ -63,7 +62,7 @@
     <!-- Responsive Table -->
     <div class="table-responsive">
         <table class="table table-hover align-middle m-0">
-            <thead class="table-light text-muted small text-uppercase">
+            <thead class="table-light text-muted small">
                 <tr>
                     <th class="ps-4">Kode & Nama Barang</th>
                     <th>Kategori</th>

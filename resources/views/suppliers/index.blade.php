@@ -3,12 +3,11 @@
 @section('title', 'Kelola Supplier')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Kelola Supplier / Pemasok</h1>
-        <p class="text-muted small m-0 mt-1">Daftar distributor pupuk, benih, dan produsen alat pertanian</p>
+        <h1>Pemasok</h1>
     </div>
-    <button type="button" class="btn btn-brand-lime" data-bs-toggle="modal" data-bs-target="#createSupplierModal">
+    <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#createSupplierModal">
         <i class="bi bi-plus-lg"></i>
         <span>Tambah Supplier</span>
     </button>
@@ -28,7 +27,7 @@
 
     <div class="table-responsive">
         <table class="table table-hover align-middle m-0">
-            <thead class="table-light text-muted small text-uppercase">
+            <thead class="table-light text-muted small">
                 <tr>
                     <th class="ps-4">Kode & Perusahaan</th>
                     <th>Kontak Person</th>
@@ -88,7 +87,7 @@
                     <!-- Edit Supplier Modal -->
                     <div class="modal fade" id="editSupplierModal{{ $sup->id }}" tabindex="-1">
                         <div class="modal-dialog modal-lg">
-                            <div class="modal-content" style="border-radius: var(--radius-xl);">
+                            <div class="modal-content">
                                 <form action="{{ route('suppliers.update', $sup) }}" method="POST">
                                     @csrf
                                     @method('PUT')
@@ -137,7 +136,7 @@
                                     </div>
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                                        <button type="submit" class="btn btn-brand-lime">Simpan Perubahan</button>
+                                        <button type="submit" class="btn btn-brand">Simpan Perubahan</button>
                                     </div>
                                 </form>
                             </div>
@@ -162,7 +161,7 @@
 <!-- Modal Tambah Supplier -->
 <div class="modal fade" id="createSupplierModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
-        <div class="modal-content" style="border-radius: var(--radius-xl);">
+        <div class="modal-content">
             <form action="{{ route('suppliers.store') }}" method="POST">
                 @csrf
                 <div class="modal-header">
@@ -203,7 +202,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-brand-lime">Simpan Supplier</button>
+                    <button type="submit" class="btn btn-brand">Simpan Supplier</button>
                 </div>
             </form>
         </div>

@@ -3,12 +3,11 @@
 @section('title', 'Kategori Produk')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Kategori Produk Pertanian</h1>
-        <p class="text-muted small m-0 mt-1">Klasifikasi produk untuk mempermudah inventarisasi dan pelaporan</p>
+        <h1>Kategori Produk</h1>
     </div>
-    <button type="button" class="btn btn-brand-lime" data-bs-toggle="modal" data-bs-target="#createCategoryModal">
+    <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#createCategoryModal">
         <i class="bi bi-plus-lg"></i>
         <span>Tambah Kategori</span>
     </button>
@@ -17,7 +16,7 @@
 <div class="table-card-custom">
     <div class="table-responsive">
         <table class="table table-hover align-middle m-0">
-            <thead class="table-light text-muted small text-uppercase">
+            <thead class="table-light text-muted small">
                 <tr>
                     <th class="ps-4">Nama Kategori</th>
                     <th>Warna Label</th>
@@ -63,7 +62,7 @@
                     <!-- Edit Modal -->
                     <div class="modal fade" id="editCategoryModal{{ $cat->id }}" tabindex="-1">
                         <div class="modal-dialog">
-                            <div class="modal-content" style="border-radius: var(--radius-xl);">
+                            <div class="modal-content">
                                 <form action="{{ route('categories.update', $cat) }}" method="POST">
                                     @csrf
                                     @method('PUT')
@@ -87,7 +86,7 @@
                                     </div>
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                                        <button type="submit" class="btn btn-brand-lime">Simpan Perubahan</button>
+                                        <button type="submit" class="btn btn-brand">Simpan Perubahan</button>
                                     </div>
                                 </form>
                             </div>
@@ -112,7 +111,7 @@
 <!-- Modal Tambah Kategori -->
 <div class="modal fade" id="createCategoryModal" tabindex="-1">
     <div class="modal-dialog">
-        <div class="modal-content" style="border-radius: var(--radius-xl);">
+        <div class="modal-content">
             <form action="{{ route('categories.store') }}" method="POST">
                 @csrf
                 <div class="modal-header">
@@ -135,7 +134,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-brand-lime">Simpan Kategori</button>
+                    <button type="submit" class="btn btn-brand">Simpan Kategori</button>
                 </div>
             </form>
         </div>

@@ -3,48 +3,39 @@
 @section('title', 'Laporan Laba Kotor')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+<div class="page-heading">
     <div>
-        <h1 class="h3 fw-bold text-dark m-0">Laporan Laba Kotor (Gross Profit)</h1>
-        <p class="text-muted small m-0 mt-1">Analisis keuntungan kotor produk dari selisih omset dan harga pokok penjualan (HPP)</p>
+        <h1>Laporan Laba Kotor</h1>
+        <p>Ringkasan penjualan dan harga pokok per periode</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="page-actions d-print-none">
         <a href="{{ route('reports.sales') }}" class="btn btn-outline-secondary">
             <i class="bi bi-receipt"></i> Laporan Penjualan
         </a>
-        <button type="button" class="btn btn-brand-lime" onclick="window.print()">
+        <button type="button" class="btn btn-brand" onclick="window.print()">
             <i class="bi bi-printer"></i> Cetak Laporan
         </button>
     </div>
 </div>
 
-<!-- Profit Summary Cards -->
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card-custom py-3">
-            <div class="text-muted small fw-semibold text-uppercase">Total Penjualan Kotor</div>
-            <div class="h3 fw-bold text-dark m-0">{{ formatRupiah($totalSales) }}</div>
-        </div>
+<dl class="metric-grid">
+    <div class="metric-card">
+        <dt>Penjualan</dt>
+        <dd class="metric-value">{{ formatRupiah($totalSales) }}</dd>
     </div>
-    <div class="col-md-3">
-        <div class="card-custom py-3">
-            <div class="text-muted small fw-semibold text-uppercase">Total HPP (Modal Barang Terjual)</div>
-            <div class="h3 fw-bold text-secondary m-0">{{ formatRupiah($totalHpp) }}</div>
-        </div>
+    <div class="metric-card">
+        <dt>Total HPP</dt>
+        <dd class="metric-value text-secondary">{{ formatRupiah($totalHpp) }}</dd>
     </div>
-    <div class="col-md-3">
-        <div class="card-custom py-3">
-            <div class="text-muted small fw-semibold text-uppercase">Laba Kotor Bersih</div>
-            <div class="h3 fw-bold text-success m-0">{{ formatRupiah($totalGrossProfit) }}</div>
-        </div>
+    <div class="metric-card">
+        <dt>Laba kotor</dt>
+        <dd class="metric-value text-success">{{ formatRupiah($totalGrossProfit) }}</dd>
     </div>
-    <div class="col-md-3">
-        <div class="card-custom py-3">
-            <div class="text-muted small fw-semibold text-uppercase">Margin Laba Kotor Rata-rata</div>
-            <div class="h3 fw-bold text-warning m-0">{{ number_format($profitMargin, 1) }}%</div>
-        </div>
+    <div class="metric-card">
+        <dt>Margin laba</dt>
+        <dd class="metric-value text-warning">{{ number_format($profitMargin, 1) }}%</dd>
     </div>
-</div>
+</dl>
 
 <div class="table-card-custom">
     <div class="table-card-header">
@@ -62,7 +53,7 @@
                 </div>
             </div>
             <div class="col-md-4">
-                <button type="submit" class="btn btn-sm btn-brand-forest w-100">
+                <button type="submit" class="btn btn-sm btn-forest w-100">
                     <i class="bi bi-filter"></i> Analisis Periode
                 </button>
             </div>
@@ -71,7 +62,7 @@
 
     <div class="table-responsive">
         <table class="table table-hover align-middle m-0">
-            <thead class="table-light text-muted small text-uppercase">
+            <thead class="table-light text-muted small">
                 <tr>
                     <th class="ps-4">Nama Produk</th>
                     <th class="text-center">Total Terjual</th>
